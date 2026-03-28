@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code セットアップガイド｜Windows & Mac 完全対応</title>
+  <meta name="description" content="Claude Codeのインストールから VS Code での利用まで。初心者でもコピペだけで完了する完全ガイド。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <style>
+    /* ==================== Design Tokens ==================== */
+    :root {
+      /* カラー */
+      --c-bg: #F8F9FA;
+      --c-surface: #FFFFFF;
+      --c-surface-alt: #F1F3F5;
+      --c-border: #E9ECEF;
+      --c-border-light: #F1F3F5;
+
+      --c-text: #212529;
+      --c-text-2: #495057;
+      --c-text-3: #868E96;
+      --c-text-inv: #FFFFFF;
+
+      --c-primary: #7C3AED;
+      --c-primary-light: #EDE9FE;
+      --c-primary-dark: #6D28D9;
+
+      --c-accent: #F59E0B;
+      --c-accent-light: #FFFBEB;
+
+      --c-ok: #10B981;
+      --c-ok-light: #ECFDF5;
+      --c-ok-border: #A7F3D0;
+
+      --c-warn: #F59E0B;
+      --c-warn-light: #FFFBEB;
+      --c-warn-border: #FDE68A;
+
+      --c-err: #EF4444;
+      --c-err-light: #FEF2F2;
+      --c-err-border: #FECACA;
+
+      --c-info: #3B82F6;
+      --c-info-light: #EFF6FF;
+      --c-info-border: #BFDBFE;
+
+      --c-term: #7C3AED;
+      --c-term-light: #F5F3FF;
+      --c-term-border: #DDD6FE;
+
+      --c-code-bg: #1E1E2E;
+      --c-code-header: #181825;
+      --c-code-text: #CDD6F4;
+      --c-code-border: #313244;
+
+      /* タイポ */
+      --f-sans: 'Noto Sans JP', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --f-mono: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+
+      /* スペース (4px grid) */
+      --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px;
+      --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px; --sp-16: 64px;
+
+      /* 角丸 */
+      --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px; --r-full: 9999px;
+
+      /* 影 */
+      --sh-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --sh-md: 0 4px 12px rgba(0,0,0,.06), 0 2px 4px rgba(0,0,0,.04);
+      --sh-lg: 0 12px 40px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.04);
+
+      /* レイアウト */
+      --content-w: 720px;
+      --sidebar-w: 260px;
+    }
+
+    /* ==================== Reset ==================== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; scroll-padding-top: 100px; }
+    body { font-family: var(--f-sans); color: var(--c-text); background: var(--c-bg); line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    a { color: var(--c-primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; }
+    code { font-family: var(--f-mono); font-size: .875em; background: var(--c-surface-alt); padding: 2px 6px; border-radius: 4px; color: var(--c-primary-dark); }
+    kbd { display: inline-block; background: var(--c-surface); border: 1px solid var(--c-border); border-bottom-width: 2px; border-radius: 4px; padding: 1px 7px; font-size: .8em; font-family: var(--f-mono); color: var(--c-text); line-height: 1.6; white-space: nowrap; }
+
+    /* ==================== Progress ==================== */
+    .progress-track { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--c-border); z-index: 10000; }
+    .progress-fill { height: 100%; width: 0%; background: var(--c-primary); transition: width .15s linear; }
+
+    /* ==================== Header ==================== */
+    .header { position: fixed; top: 3px; left: 0; right: 0; z-index: 9999; background: rgba(248,249,250,.85); backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); border-bottom: 1px solid transparent; transition: border-color .3s, box-shadow .3s; }
+    .header.scrolled { border-bottom-color: var(--c-border); box-shadow: var(--sh-sm); }
+    .header-inner { max-width: 1200px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .header-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .95rem; color: var(--c-text); }
+    .header-logo .material-icons-round { font-size: 22px; color: var(--c-primary); }
+    .header-back { display: flex; align-items: center; gap: 4px; font-size: .85rem; font-weight: 500; color: var(--c-text-3); }
+    .header-back:hover { color: var(--c-primary); text-decoration: none; }
+
+    /* ==================== Hero ==================== */
+    .hero { padding: 120px 24px 64px; text-align: center; background: linear-gradient(180deg, #F5F3FF 0%, var(--c-bg) 100%); }
+    .hero-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--c-surface); border: 1px solid var(--c-border); padding: 6px 16px; border-radius: var(--r-full); font-size: .8rem; font-weight: 600; color: var(--c-primary); margin-bottom: var(--sp-6); box-shadow: var(--sh-sm); }
+    .hero-chip .material-icons-round { font-size: 16px; }
+    .hero h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; color: var(--c-text); line-height: 1.4; margin-bottom: var(--sp-4); letter-spacing: -.02em; }
+    .hero h1 em { font-style: normal; color: var(--c-primary); }
+    .hero p { font-size: 1.05rem; color: var(--c-text-2); max-width: 520px; margin: 0 auto var(--sp-8); line-height: 1.9; }
+    .hero-meta { display: flex; align-items: center; justify-content: center; gap: var(--sp-8); flex-wrap: wrap; }
+    .hero-meta-item { display: flex; align-items: center; gap: 6px; font-size: .9rem; font-weight: 500; color: var(--c-text-2); }
+    .hero-meta-item .material-icons-round { font-size: 18px; color: var(--c-primary); }
+
+    /* ==================== Layout ==================== */
+    .layout { max-width: 1200px; margin: 0 auto; padding: 0 24px var(--sp-16); display: flex; gap: var(--sp-12); align-items: flex-start; }
+    .main { flex: 1; min-width: 0; max-width: var(--content-w); }
+
+    /* ==================== Sidebar Nav (PC) ==================== */
+    .side-nav { width: var(--sidebar-w); position: sticky; top: 80px; flex-shrink: 0; }
+    .side-nav-inner { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-lg); padding: var(--sp-5); }
+    .side-nav-title { font-size: .75rem; font-weight: 600; color: var(--c-text-3); text-transform: uppercase; letter-spacing: .08em; padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-1); }
+    .side-nav-list { list-style: none; }
+    .side-nav-item a { display: flex; align-items: center; gap: var(--sp-3); padding: 8px 12px; border-radius: var(--r-sm); font-size: .85rem; font-weight: 500; color: var(--c-text-3); transition: all .2s; text-decoration: none; }
+    .side-nav-item a:hover { background: var(--c-surface-alt); color: var(--c-text); }
+    .side-nav-item.active a { background: var(--c-primary-light); color: var(--c-primary-dark); font-weight: 600; }
+    .side-nav-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font-size: .7rem; font-weight: 700; background: var(--c-surface-alt); color: var(--c-text-3); flex-shrink: 0; transition: all .2s; }
+    .side-nav-item.active .side-nav-num { background: var(--c-primary); color: var(--c-text-inv); }
+    .side-nav-item.done .side-nav-num { background: var(--c-ok); color: var(--c-text-inv); }
+
+    /* OS切り替え（サイドバー下） */
+    .side-os { margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--c-border); display: flex; gap: var(--sp-2); }
+    .side-os-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; border-radius: var(--r-sm); border: 1px solid var(--c-border); background: var(--c-surface); cursor: pointer; font-size: .8rem; font-weight: 600; color: var(--c-text-3); font-family: var(--f-sans); transition: all .2s; }
+    .side-os-btn:hover { border-color: var(--c-primary); color: var(--c-primary); }
+    .side-os-btn.active { border-color: var(--c-primary); background: var(--c-primary-light); color: var(--c-primary-dark); }
+    .side-os-btn svg { width: 16px; height: 16px; }
+
+    /* ==================== Step Card ==================== */
+    .step { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-xl); padding: var(--sp-8) var(--sp-8) var(--sp-6); margin-bottom: var(--sp-6); transition: box-shadow .3s; }
+    .step:hover { box-shadow: var(--sh-md); }
+    .step-head { display: flex; align-items: flex-start; gap: var(--sp-4); margin-bottom: var(--sp-5); }
+    .step-badge { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--r-md); background: var(--c-primary); color: var(--c-text-inv); font-weight: 700; font-size: 1rem; flex-shrink: 0; }
+    .step-badge.prep { background: var(--c-text-3); }
+    .step-head-text h2 { font-size: 1.2rem; font-weight: 700; color: var(--c-text); line-height: 1.4; }
+    .step-head-text .step-time { font-size: .8rem; color: var(--c-text-3); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+    .step-head-text .step-time .material-icons-round { font-size: 14px; }
+    .step p.lead { font-size: .95rem; color: var(--c-text-2); line-height: 1.85; margin-bottom: var(--sp-5); }
+    .step a.ext-link { font-weight: 600; }
+
+    /* ==================== Sub Section ==================== */
+    .sub { padding: var(--sp-5) 0; border-top: 1px solid var(--c-border-light); }
+    .sub:first-of-type { border-top: none; padding-top: 0; }
+    .sub-title { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; color: var(--c-text); margin-bottom: var(--sp-3); }
+    .sub-title .material-icons-round { font-size: 18px; color: var(--c-primary); }
+
+    /* ==================== 用語ボックス ==================== */
+    .term { display: flex; gap: var(--sp-3); background: var(--c-term-light); border: 1px solid var(--c-term-border); border-radius: var(--r-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-3) 0 var(--sp-4); font-size: .88rem; line-height: 1.8; color: #5B21B6; }
+    .term .material-icons-round { font-size: 18px; color: var(--c-term); flex-shrink: 0; margin-top: 3px; }
+
+    /* ==================== 操作ステップ ==================== */
+    .ops { background: var(--c-surface-alt); border-radius: var(--r-md); padding: var(--sp-5); margin: var(--sp-3) 0; }
+    .ops-title { font-size: .8rem; font-weight: 600; color: var(--c-text-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: var(--sp-3); display: flex; align-items: center; gap: 6px; }
+    .ops-title .material-icons-round { font-size: 16px; }
+    .ops-list { list-style: none; counter-reset: ops; }
+    .ops-list li { counter-increment: ops; display: flex; gap: var(--sp-3); padding: 10px 0; border-bottom: 1px solid var(--c-border); font-size: .9rem; color: var(--c-text-2); line-height: 1.7; }
+    .ops-list li:last-child { border-bottom: none; padding-bottom: 0; }
+    .ops-list li::before { content: counter(ops); display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: 50%; background: var(--c-primary); color: var(--c-text-inv); font-size: .72rem; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+    /* ==================== Code Block ==================== */
+    .code { border-radius: var(--r-md); overflow: hidden; margin: var(--sp-3) 0; background: var(--c-code-bg); box-shadow: var(--sh-sm); }
+    .code-top { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 8px 16px; background: var(--c-code-header); border-bottom: 1px solid var(--c-code-border); }
+    .code-lang { font-size: .7rem; color: #7F849C; font-family: var(--f-mono); font-weight: 500; }
+    .code-cp { display: flex; align-items: center; gap: 5px; background: var(--c-code-border); border: none; color: var(--c-code-text); padding: 5px 14px; border-radius: 6px; cursor: pointer; font-size: .78rem; font-family: var(--f-sans); font-weight: 600; transition: all .15s; }
+    .code-cp:hover { background: #45475A; }
+    .code-cp.ok { background: var(--c-ok); color: #fff; }
+    .code-cp .material-icons-round { font-size: 15px; }
+    .code-body { padding: var(--sp-4) var(--sp-5); overflow-x: auto; }
+    .code-body code { font-family: var(--f-mono); font-size: .88rem; color: var(--c-code-text); line-height: 1.7; white-space: pre; background: none; padding: 0; border-radius: 0; }
+
+    /* ==================== Callouts ==================== */
+    .callout { display: flex; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); border-radius: var(--r-md); margin: var(--sp-3) 0; font-size: .88rem; line-height: 1.8; }
+    .callout .material-icons-round { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+    .callout.info { background: var(--c-info-light); border: 1px solid var(--c-info-border); color: #1E40AF; }
+    .callout.warn { background: var(--c-warn-light); border: 1px solid var(--c-warn-border); color: #92400E; }
+    .callout.ok { background: var(--c-ok-light); border: 1px solid var(--c-ok-border); color: #065F46; }
+    .callout.err { background: var(--c-err-light); border: 1px solid var(--c-err-border); color: #991B1B; }
+
+    /* ==================== Result OK / NG ==================== */
+    .result { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-sm); margin: var(--sp-2) 0; font-size: .85rem; font-weight: 500; }
+    .result .material-icons-round { font-size: 18px; }
+    .result.ok { background: var(--c-ok-light); border: 1px solid var(--c-ok-border); color: #065F46; }
+    .result.ng { background: var(--c-err-light); border: 1px solid var(--c-err-border); color: #991B1B; }
+
+    /* ==================== VS Code Mockup ==================== */
+    .mock { border-radius: var(--r-md); overflow: hidden; margin: var(--sp-4) 0; box-shadow: var(--sh-lg); border: 1px solid #2D2D2D; }
+    .mock-bar { background: #323233; padding: 8px 12px; display: flex; align-items: center; gap: 8px; }
+    .mock-dots { display: flex; gap: 6px; }
+    .mock-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .mock-dot.r { background: #FF5F57; } .mock-dot.y { background: #FFBD2E; } .mock-dot.g { background: #28C840; }
+    .mock-bar-t { color: #999; font-size: .68rem; margin-left: auto; font-family: var(--f-sans); }
+    .mock-body { display: flex; background: #1E1E1E; min-height: 240px; }
+    .mock-side { width: 44px; background: #2C2C2D; display: flex; flex-direction: column; align-items: center; padding: 6px 0; gap: 2px; flex-shrink: 0; }
+    .mock-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 6px; color: #858585; position: relative; }
+    .mock-icon.on { color: #fff; }
+    .mock-icon.on::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: #fff; border-radius: 1px; }
+    .mock-icon.glow { color: #FFD740; animation: glow 2s ease-in-out infinite; }
+    @keyframes glow { 0%,100% { color: #FFD740; } 50% { color: #FFF176; } }
+    .mock-icon .material-icons-round { font-size: 18px; }
+    .mock-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .mock-editor { flex: 1; padding: 12px; color: #D4D4D4; font-family: var(--f-mono); font-size: .75rem; line-height: 1.6; }
+    .mock-ln { color: #5A5A5A; display: inline-block; width: 20px; text-align: right; margin-right: 12px; user-select: none; }
+    .mock-term { border-top: 1px solid #414141; background: #1A1A1A; }
+    .mock-term-tab { padding: 5px 12px; font-size: .68rem; color: #CCC; font-family: var(--f-sans); background: #252526; border-bottom: 2px solid #007ACC; display: inline-block; }
+    .mock-term-body { padding: 10px 14px; font-family: var(--f-mono); font-size: .75rem; color: #CCC; line-height: 1.7; min-height: 60px; }
+    .mock-prompt { color: #6A9955; }
+    .mock-cursor { display: inline-block; width: 7px; height: 13px; background: #AEAFAD; animation: blink 1s step-end infinite; vertical-align: text-bottom; }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+    .mock-status { background: #007ACC; padding: 2px 8px; font-size: .6rem; color: rgba(255,255,255,.8); font-family: var(--f-sans); display: flex; justify-content: space-between; }
+
+    /* モックのアノテーション矢印 */
+    .mock-note { display: flex; align-items: center; gap: 8px; margin: var(--sp-2) 0 var(--sp-3); padding: 10px 14px; background: var(--c-primary-light); border-radius: var(--r-sm); font-size: .84rem; font-weight: 600; color: var(--c-primary-dark); }
+    .mock-note .material-icons-round { font-size: 18px; }
+
+    /* ==================== FAQ ==================== */
+    .faq-wrap { margin-top: var(--sp-8); }
+    .faq-head { margin-bottom: var(--sp-6); }
+    .faq-head h2 { font-size: 1.3rem; font-weight: 700; }
+    .faq-head p { font-size: .9rem; color: var(--c-text-2); margin-top: var(--sp-1); }
+    .faq { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-md); margin-bottom: var(--sp-2); overflow: hidden; }
+    .faq-q { width: 100%; padding: var(--sp-4) var(--sp-5); border: none; background: none; text-align: left; cursor: pointer; font-family: var(--f-sans); font-size: .9rem; font-weight: 600; color: var(--c-text); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); transition: background .2s; }
+    .faq-q:hover { background: var(--c-surface-alt); }
+    .faq-q .material-icons-round { font-size: 20px; color: var(--c-text-3); transition: transform .3s; }
+    .faq.open .faq-q .material-icons-round { transform: rotate(180deg); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height .4s ease; }
+    .faq.open .faq-a { max-height: 500px; }
+    .faq-a-inner { padding: 0 var(--sp-5) var(--sp-5); font-size: .88rem; color: var(--c-text-2); line-height: 1.9; }
+
+    /* ==================== Completion ==================== */
+    .done-section { text-align: center; padding: var(--sp-16) var(--sp-6); background: linear-gradient(180deg, var(--c-bg), #F5F3FF); }
+    .done-icon { width: 72px; height: 72px; border-radius: 50%; background: var(--c-primary); display: flex; align-items: center; justify-content: center; margin: 0 auto var(--sp-6); box-shadow: 0 8px 32px rgba(124,58,237,.25); }
+    .done-icon .material-icons-round { font-size: 36px; color: #fff; }
+    .done-section h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: var(--sp-3); }
+    .done-section p { font-size: .95rem; color: var(--c-text-2); max-width: 440px; margin: 0 auto var(--sp-8); line-height: 1.9; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--c-primary); color: #fff; padding: 14px 32px; border-radius: var(--r-full); font-size: .95rem; font-weight: 600; box-shadow: 0 4px 16px rgba(124,58,237,.25); transition: all .2s; }
+    .btn-primary:hover { background: var(--c-primary-dark); transform: translateY(-1px); text-decoration: none; color: #fff; }
+
+    /* ==================== Windows タイトルバー ==================== */
+    .mock-bar-win { display: none; }
+    .mock-bar-mac { display: flex; }
+    body.os-win .mock-bar-win { display: flex; }
+    body.os-win .mock-bar-mac { display: none; }
+    .mock-win-btns { display: flex; gap: 0; margin-left: auto; }
+    .mock-win-btn { width: 36px; height: 24px; display: flex; align-items: center; justify-content: center; color: #999; font-size: 14px; }
+    .mock-win-btn:hover { background: #4A4A4A; }
+    .mock-win-btn.close:hover { background: #E81123; color: #fff; }
+
+    /* ==================== VS Code UI解説図 ==================== */
+    .ui-map { background: var(--c-surface-alt); border: 1px solid var(--c-border); border-radius: var(--r-md); padding: var(--sp-5); margin: var(--sp-4) 0; }
+    .ui-map-title { font-size: .85rem; font-weight: 600; color: var(--c-text); margin-bottom: var(--sp-3); display: flex; align-items: center; gap: 6px; }
+    .ui-map-title .material-icons-round { font-size: 18px; color: var(--c-primary); }
+    .ui-map-grid { display: grid; grid-template-columns: auto 1fr; gap: 0; border: 2px solid var(--c-border); border-radius: var(--r-sm); overflow: hidden; font-size: .8rem; }
+    .ui-map-cell { padding: 10px 14px; border-bottom: 1px solid var(--c-border); display: flex; align-items: center; gap: 8px; }
+    .ui-map-cell:nth-last-child(-n+2) { border-bottom: none; }
+    .ui-map-label { background: var(--c-surface); font-weight: 600; color: var(--c-text); white-space: nowrap; }
+    .ui-map-desc { background: var(--c-surface); color: var(--c-text-2); }
+    .ui-map-cell .material-icons-round { font-size: 16px; color: var(--c-primary); flex-shrink: 0; }
+    .ui-tag { display: inline-block; background: var(--c-primary-light); color: var(--c-primary-dark); font-size: .7rem; font-weight: 600; padding: 1px 8px; border-radius: 4px; }
+
+    /* ==================== ドリル ==================== */
+    .drill { background: var(--c-surface); border: 2px solid var(--c-primary); border-radius: var(--r-xl); padding: var(--sp-8); margin-bottom: var(--sp-6); }
+    .drill-head { display: flex; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-6); }
+    .drill-icon { width: 48px; height: 48px; border-radius: var(--r-md); background: linear-gradient(135deg, var(--c-primary), #A78BFA); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .drill-icon .material-icons-round { font-size: 24px; color: #fff; }
+    .drill-head-text h2 { font-size: 1.2rem; font-weight: 700; color: var(--c-text); }
+    .drill-head-text p { font-size: .85rem; color: var(--c-text-3); }
+    .drill-item { background: var(--c-surface-alt); border: 1px solid var(--c-border); border-radius: var(--r-md); padding: var(--sp-5); margin-bottom: var(--sp-4); }
+    .drill-item:last-child { margin-bottom: 0; }
+    .drill-num { display: inline-flex; align-items: center; gap: 6px; font-size: .75rem; font-weight: 700; color: var(--c-primary); background: var(--c-primary-light); padding: 3px 12px; border-radius: var(--r-full); margin-bottom: var(--sp-3); }
+    .drill-task { font-size: .95rem; font-weight: 600; color: var(--c-text); margin-bottom: var(--sp-2); }
+    .drill-desc { font-size: .88rem; color: var(--c-text-2); line-height: 1.8; margin-bottom: var(--sp-3); }
+    .drill-expect { display: flex; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); background: var(--c-ok-light); border: 1px solid var(--c-ok-border); border-radius: var(--r-sm); font-size: .84rem; color: #065F46; margin-top: var(--sp-3); }
+    .drill-expect .material-icons-round { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+
+    /* ==================== Footer ==================== */
+    .footer { padding: var(--sp-8) var(--sp-6); text-align: center; font-size: .8rem; color: var(--c-text-3); border-top: 1px solid var(--c-border); }
+
+    /* ==================== OS切り替え ==================== */
+    .os { display: none; }
+    .os.on { display: block; }
+
+    /* ==================== Mobile Nav (SP only) ==================== */
+    .mobile-os { display: none; }
+
+    /* ==================== Responsive ==================== */
+    @media (max-width: 960px) {
+      .side-nav { display: none; }
+      .layout { max-width: var(--content-w); }
+      .main { max-width: 100%; }
+      .mobile-os { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-6); justify-content: center; }
+      .mob-os-btn { display: flex; align-items: center; gap: 6px; padding: 10px 24px; border-radius: var(--r-full); border: 2px solid var(--c-border); background: var(--c-surface); cursor: pointer; font-size: .9rem; font-weight: 600; color: var(--c-text-3); font-family: var(--f-sans); transition: all .2s; }
+      .mob-os-btn.active { border-color: var(--c-primary); background: var(--c-primary-light); color: var(--c-primary-dark); }
+      .mob-os-btn svg { width: 18px; height: 18px; }
+    }
+    @media (max-width: 600px) {
+      .hero { padding: 100px 16px 48px; }
+      .hero h1 { font-size: 1.5rem; }
+      .hero-meta { gap: var(--sp-4); }
+      .layout { padding: 0 16px var(--sp-12); }
+      .step { padding: var(--sp-6) var(--sp-5) var(--sp-5); }
+      .mock-body { flex-direction: column; }
+      .mock-side { width: 100%; flex-direction: row; overflow-x: auto; padding: 4px 8px; }
+      .mock-icon.on::before { top: auto; bottom: 0; left: 4px; right: 4px; width: auto; height: 2px; }
+      .ops { padding: var(--sp-4); }
+    }
+
+    /* ==================== Utility ==================== */
+    .mt-0 { margin-top: 0; }
+    .mb-4 { margin-bottom: var(--sp-4); }
+  </style>
+</head>
+<body>
+
+<!-- Progress -->
+<div class="progress-track"><div class="progress-fill" id="pf"></div></div>
+
+<!-- Header -->
+<header class="header" id="hd">
+  <div class="header-inner">
+    <a href="index.html" class="header-logo">
+      <span class="material-icons-round">terminal</span>Claude Code Guide
+    </a>
+    <a href="index.html" class="header-back">
+      <span class="material-icons-round" style="font-size:18px">arrow_back</span>トップに戻る
+    </a>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-chip"><span class="material-icons-round">menu_book</span>ステップバイステップ解説</div>
+  <h1>コピペだけで完了する<br><em>Claude Code</em> セットアップ</h1>
+  <p>Windows・Mac 両対応。初めてでも迷わないよう、<br>画面のどこを押すかまで図つきで解説します。</p>
+  <div class="hero-meta">
+    <span class="hero-meta-item"><span class="material-icons-round">schedule</span>所要時間 約20分</span>
+    <span class="hero-meta-item"><span class="material-icons-round">payments</span>必要なもの：Claude Proプラン</span>
+  </div>
+</section>
+
+<!-- Layout -->
+<div class="layout">
+
+  <!-- Sidebar -->
+  <nav class="side-nav" id="sideNav">
+    <div class="side-nav-inner">
+      <div class="side-nav-title">ステップ</div>
+      <ul class="side-nav-list" id="snList">
+        <li class="side-nav-item" data-target="step0"><a href="#step0"><span class="side-nav-num">0</span>用意するもの</a></li>
+        <li class="side-nav-item" data-target="step1"><a href="#step1"><span class="side-nav-num">1</span>VS Codeを日本語化</a></li>
+        <li class="side-nav-item" data-target="step2"><a href="#step2"><span class="side-nav-num">2</span>Node.jsを入れる</a></li>
+        <li class="side-nav-item" data-target="step3"><a href="#step3"><span class="side-nav-num">3</span>ターミナルを知る</a></li>
+        <li class="side-nav-item" data-target="step4"><a href="#step4"><span class="side-nav-num">4</span>Claude Codeを入れる</a></li>
+        <li class="side-nav-item" data-target="step5"><a href="#step5"><span class="side-nav-num">5</span>ログインする</a></li>
+        <li class="side-nav-item" data-target="step6"><a href="#step6"><span class="side-nav-num">6</span>拡張機能を追加</a></li>
+        <li class="side-nav-item" data-target="step7"><a href="#step7"><span class="side-nav-num">7</span>使ってみよう！</a></li>
+        <li class="side-nav-item" data-target="drill"><a href="#drill"><span class="side-nav-num" style="background:linear-gradient(135deg,var(--c-primary),#A78BFA);color:#fff">★</span>実践ドリル</a></li>
+        <li class="side-nav-item" data-target="faq"><a href="#faq"><span class="side-nav-num">?</span>困ったときは</a></li>
+      </ul>
+      <div class="side-os">
+        <button class="side-os-btn active" data-os="win" onclick="setOS('win')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12V6.75l8-1.25V12H3zm0 .5h8v6.5l-8-1.25V12.5zM11.5 5.35l9.5-1.6V12h-9.5V5.35zM11.5 12.5H21v7.25l-9.5-1.6V12.5z"/></svg>Win
+        </button>
+        <button class="side-os-btn" data-os="mac" onclick="setOS('mac')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>Mac
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Mobile OS -->
+    <div class="mobile-os">
+      <button class="mob-os-btn active" data-os="win" onclick="setOS('win')">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M3 12V6.75l8-1.25V12H3zm0 .5h8v6.5l-8-1.25V12.5zM11.5 5.35l9.5-1.6V12h-9.5V5.35zM11.5 12.5H21v7.25l-9.5-1.6V12.5z"/></svg>Windows
+      </button>
+      <button class="mob-os-btn" data-os="mac" onclick="setOS('mac')">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>Mac
+      </button>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 0 -->
+    <!-- ============================================================ -->
+    <div class="step" id="step0">
+      <div class="step-head">
+        <div class="step-badge prep">0</div>
+        <div class="step-head-text">
+          <h2>用意するもの</h2>
+          <div class="step-time"><span class="material-icons-round">schedule</span>約5分</div>
+        </div>
+      </div>
+      <p class="lead">始める前に2つだけ準備してください。</p>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">person_add</span>準備① Claudeのアカウントを作る</div>
+        <p class="lead"><a href="https://console.anthropic.com/" target="_blank" rel="noopener" class="ext-link">Anthropic Console</a> を開いて、メールアドレスまたはGoogleアカウントでサインアップしてください。</p>
+        <div class="callout info">
+          <span class="material-icons-round">info</span>
+          <div><strong>料金：</strong>Claude Code を使うには有料プランが必要です。<strong>Claude Pro（月$20 ≒ 約3,000円）</strong>がおすすめです。</div>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">laptop</span>準備② VS Codeをインストールする</div>
+        <div class="term">
+          <span class="material-icons-round">school</span>
+          <div><strong>VS Code（ブイエスコード）って何？</strong><br>プログラムを書くための「特別なメモ帳」アプリです。Claude Code はこのアプリの中で動きます。</div>
+        </div>
+        <p class="lead"><a href="https://code.visualstudio.com/" target="_blank" rel="noopener" class="ext-link">VS Code 公式サイト</a> を開き、大きなダウンロードボタンをクリック。ダウンロードしたファイルをダブルクリックして、<strong>設定はすべて初期値のまま</strong>インストールしてください。</p>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 1 -->
+    <!-- ============================================================ -->
+    <div class="step" id="step1">
+      <div class="step-head">
+        <div class="step-badge">1</div>
+        <div class="step-head-text">
+          <h2>VS Code を日本語にする</h2>
+          <div class="step-time"><span class="material-icons-round">schedule</span>約2分</div>
+        </div>
+      </div>
+      <p class="lead">VS Code は最初は英語です。日本語にすると格段に使いやすくなります。</p>
+
+      <!-- Mock -->
+      <div class="mock">
+        <div class="mock-bar mock-bar-mac"><div class="mock-dots"><span class="mock-dot r"></span><span class="mock-dot y"></span><span class="mock-dot g"></span></div><span class="mock-bar-t">Visual Studio Code</span></div><div class="mock-bar mock-bar-win" style="justify-content:space-between"><span class="mock-bar-t" style="margin-left:8px">Visual Studio Code</span><div class="mock-win-btns"><span class="mock-win-btn">─</span><span class="mock-win-btn">☐</span><span class="mock-win-btn close">✕</span></div></div>
+        <div class="mock-body">
+          <div class="mock-side">
+            <div class="mock-icon"><span class="material-icons-round">description</span></div>
+            <div class="mock-icon"><span class="material-icons-round">search</span></div>
+            <div class="mock-icon"><span class="material-icons-round">account_tree</span></div>
+            <div class="mock-icon"><span class="material-icons-round">play_arrow</span></div>
+            <div class="mock-icon glow"><span class="material-icons-round">extension</span></div>
+          </div>
+          <div class="mock-main">
+            <div class="mock-editor" style="display:flex;align-items:center;justify-content:center;color:#666;font-family:var(--f-sans);text-align:center;font-size:.85rem">
+              ← この光っているアイコンをクリック
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mock-note"><span class="material-icons-round">arrow_forward</span>左端のブロック型アイコン（四角4つ）が「拡張機能」ボタンです</div>
+
+      <div class="ops">
+        <div class="ops-title"><span class="material-icons-round">touch_app</span>操作手順</div>
+        <ol class="ops-list">
+          <li>左端の<strong>ブロック型アイコン</strong>（上から5番目あたり）をクリック</li>
+          <li>上部に検索欄が出るので <strong>Japanese</strong> と入力</li>
+          <li>「<strong>Japanese Language Pack for VS Code</strong>」の <strong>Install</strong> をクリック</li>
+          <li>右下に通知が出たら <strong>「Change Language and Restart」</strong> をクリック</li>
+          <li>VS Code が再起動し、メニューが日本語になったら完了！</li>
+        </ol>
+      </div>
+
+      <div class="callout ok"><span class="material-icons-round">check_circle</span>メニューが「ファイル」「編集」「表示」…と日本語になっていれば成功です。</div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 2 -->
+    <!-- ============================================================ -->
+    <div class="step" id="step2">
+      <div class="step-head">
+        <div class="step-badge">2</div>
+        <div class="step-head-text">
+          <h2>Node.js を入れる</h2>
+          <div class="step-time"><span class="material-icons-round">schedule</span>約3分</div>
+        </div>
+      </div>
+
+      <div class="term">
+        <span class="material-icons-round">school</span>
+        <div><strong>Node.js（ノード・ジェイエス）って何？</strong><br>Claude Code を動かすための「エンジン」です。車にエンジンが必要なように、Claude Code にはこれが必要です。一度入れたら忘れてOK。</div>
+      </div>
+
+      <p class="lead"><a href="https://nodejs.org/ja" target="_blank" rel="noopener" class="ext-link">Node.js 公式サイト</a> を開き、<strong>左側の「LTS」ボタン</strong>をクリックしてダウンロード。</p>
+
+      <div class="ops">
+        <div class="ops-title"><span class="material-icons-round">touch_app</span>インストール手順</div>
+        <ol class="ops-list">
+          <li>ダウンロードしたファイルをダブルクリック</li>
+          <li><strong>すべて「Next」→「Next」→「Install」</strong>で進める（設定変更は不要）</li>
+          <li>「Finish」で完了</li>
+        </ol>
+      </div>
+
+      <div class="callout info"><span class="material-icons-round">info</span>確認は次のステップでターミナルを開いてから行います。このまま進みましょう。</div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 3 -->
+    <!-- ============================================================ -->
+    <div class="step" id="step3">
+      <div class="step-head">
+        <div class="step-badge">3</div>
+        <div class="step-head-text">
+          <h2>VS Code の「ターミナル」を知る</h2>
+          <div class="step-time"><span class="material-icons-round">schedule</span>約1分</div>
+        </div>
+      </div>
+
+      <div class="term">
+        <span class="material-icons-round">school</span>
+        <div><strong>ターミナルって何？</strong><br>パソコンに「文字で命令を出す」画面です。ふだんはクリックで操作しますが、文字を打って命令することもできます。<strong>VS Code の中に内蔵されている</strong>ので、別アプリは不要です。</div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">open_in_new</span>ターミナルの開き方</div>
+        <div class="ops">
+          <div class="ops-title"><span class="material-icons-round">touch_app</span>操作手順</div>
+          <ol class="ops-list">
+            <li>VS Code 上部のメニュー <strong>「ターミナル」</strong>をクリック（英語なら「Terminal」）</li>
+            <li><strong>「新しいターミナル」</strong>をクリック（英語なら「New Terminal」）</li>
+          </ol>
+        </div>
+        <div class="callout info"><span class="material-icons-round">keyboard</span><strong>ショートカット：</strong><span class="os win on"><kbd>Ctrl</kbd> + <kbd>`</kbd></span><span class="os mac"><kbd>Cmd</kbd> + <kbd>`</kbd></span> でも開けます。<kbd>`</kbd> は数字の <kbd>1</kbd> の左隣のキーです。</div>
+      </div>
+
+      <!-- Mock: ターミナル位置 -->
+      <div class="mock">
+        <div class="mock-bar mock-bar-mac"><div class="mock-dots"><span class="mock-dot r"></span><span class="mock-dot y"></span><span class="mock-dot g"></span></div><span class="mock-bar-t">Visual Studio Code</span></div><div class="mock-bar mock-bar-win" style="justify-content:space-between"><span class="mock-bar-t" style="margin-left:8px">Visual Studio Code</span><div class="mock-win-btns"><span class="mock-win-btn">─</span><span class="mock-win-btn">☐</span><span class="mock-win-btn close">✕</span></div></div>
+        <div class="mock-body" style="flex-direction:column">
+          <div style="display:flex;flex:1">
+            <div class="mock-side">
+              <div class="mock-icon on"><span class="material-icons-round">description</span></div>
+              <div class="mock-icon"><span class="material-icons-round">search</span></div>
+              <div class="mock-icon"><span class="material-icons-round">account_tree</span></div>
+              <div class="mock-icon"><span class="material-icons-round">play_arrow</span></div>
+              <div class="mock-icon"><span class="material-icons-round">extension</span></div>
+            </div>
+            <div class="mock-main">
+              <div class="mock-editor" style="flex:1;padding:10px">
+                <div><span class="mock-ln">1</span><span style="color:#569CD6">&lt;html&gt;</span></div>
+                <div><span class="mock-ln">2</span> <span style="color:#569CD6">&lt;body&gt;</span></div>
+                <div><span class="mock-ln">3</span>  Hello World</div>
+                <div><span class="mock-ln">4</span> <span style="color:#569CD6">&lt;/body&gt;</span></div>
+              </div>
+              <div class="mock-term">
+                <div><span class="mock-term-tab">ターミナル</span></div>
+                <div class="mock-term-body">
+                  <span class="mock-prompt os win on">PS C:\Users\you&gt;</span><span class="mock-prompt os mac">you@mac ~ %</span> <span class="mock-cursor"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mock-status"><span>main</span><span>UTF-8</span></div>
+        </div>
+      </div>
+      <div class="mock-note"><span class="material-icons-round">arrow_downward</span>画面下半分に出る黒い画面がターミナルです。ここに文字を打っていきます。</div>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">map</span>VS Code の画面構成を知ろう</div>
+        <p class="lead">VS Code は大きく4つのエリアに分かれています。最初は「どこに何があるか」を知るだけでOKです。</p>
+        <div class="ui-map">
+          <div class="ui-map-title"><span class="material-icons-round">grid_view</span>画面の見方</div>
+          <div class="ui-map-grid">
+            <div class="ui-map-cell ui-map-label"><span class="material-icons-round">menu</span>上部メニュー</div>
+            <div class="ui-map-cell ui-map-desc">「ファイル」「ターミナル」など。<strong>ターミナルを開くときはここ</strong></div>
+            <div class="ui-map-cell ui-map-label"><span class="material-icons-round">view_sidebar</span>左サイドバー</div>
+            <div class="ui-map-cell ui-map-desc">アイコンが縦に並ぶ場所。<strong>拡張機能</strong>（ブロック型）はここ</div>
+            <div class="ui-map-cell ui-map-label"><span class="material-icons-round">edit_note</span>中央エリア</div>
+            <div class="ui-map-cell ui-map-desc">コードを書く場所。ファイルの中身が表示される</div>
+            <div class="ui-map-cell ui-map-label"><span class="material-icons-round" style="color:var(--c-ok)">terminal</span>下部パネル <ui-tag class="ui-tag">重要</ui-tag></div>
+            <div class="ui-map-cell ui-map-desc"><strong>ターミナルはここに表示されます。</strong>コマンドを打つ黒い画面</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">swap_vert</span>ターミナルが小さい・見えない場合</div>
+        <p class="lead">ターミナルのサイズ調整と、パネルの表示切り替え方法です。</p>
+        <div class="ops">
+          <div class="ops-title"><span class="material-icons-round">touch_app</span>よく使う操作</div>
+          <ol class="ops-list">
+            <li><strong>パネルが小さいとき：</strong>ターミナルと中央エリアの<strong>境界線（横線）にマウスを合わせる</strong>と、カーソルが ↕ に変わります。そのまま<strong>上にドラッグ</strong>するとターミナルが広がります</li>
+            <li><strong>パネルが消えたとき：</strong>上部メニュー「<strong>表示</strong>」→「<strong>ターミナル</strong>」で再表示できます（または <span class="os win on"><kbd>Ctrl</kbd>+<kbd>`</kbd></span><span class="os mac"><kbd>Cmd</kbd>+<kbd>`</kbd></span>）</li>
+            <li><strong>パネルを右に移動したいとき：</strong>ターミナルのタブ右端にある <strong>「…」メニュー</strong> → 「パネルを右に移動」で、画面右側に配置できます</li>
+          </ol>
+        </div>
+        <div class="callout info"><span class="material-icons-round">lightbulb</span><strong>パネルの位置は好みでOK：</strong>下に表示（デフォルト）でも右に表示でも、機能は同じです。自分が見やすい配置にしましょう。</div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">keyboard</span>ターミナル操作の3つの基本</div>
+        <div class="ops">
+          <div class="ops-title"><span class="material-icons-round">school</span>覚えることは3つだけ</div>
+          <ol class="ops-list">
+            <li><strong>入力する場所：</strong>ターミナルの黒い画面を<strong>一度クリック</strong>してから入力。点滅する縦棒（カーソル）がある位置に文字が入ります</li>
+            <li><strong>実行する：</strong>文字を打ったら <kbd>Enter</kbd> で実行されます</li>
+            <li><strong>貼り付ける：</strong>このページの「コピー」ボタンを押したら →<br><span class="os win on">ターミナル上で<strong>右クリック</strong>、または <kbd>Ctrl</kbd>+<kbd>V</kbd></span><span class="os mac"><kbd>Cmd</kbd>+<kbd>V</kbd></span> で貼り付け</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="callout warn"><span class="material-icons-round">warning</span><strong>ターミナルではマウスカーソルで入力位置を動かせません。</strong>キーボードの <kbd>←</kbd> <kbd>→</kbd> で移動、<kbd>Backspace</kbd> で削除します。コマンド入力時は<strong>半角英数</strong>にしてください（<span class="os win on"><kbd>半角/全角</kbd>キー</span><span class="os mac"><kbd>英数</kbd>キー</span>で切替）。</div>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">check_circle</span>Node.js の確認をしよう</div>
+        <p class="lead">ターミナルが開けたら、Node.js が入ったか確認します。以下をコピーして貼り付け → <kbd>Enter</kbd>：</p>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">コピー → ターミナルに貼り付け → Enter</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>node -v</code></div>
+        </div>
+        <div class="result ok"><span class="material-icons-round">check_circle</span><code>v22.x.x</code> のように「v＋数字」が出れば成功（数字は違ってもOK）</div>
+        <div class="result ng"><span class="material-icons-round">error</span>エラーが出たら → VS Code を×で閉じて開き直してからやり直す</div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 4 -->
+    <!-- ============================================================ -->
+    <div class="step" id="step4">
+      <div class="step-head">
+        <div class="step-badge">4</div>
+        <div class="step-head-text">
+          <h2>Claude Code を入れる</h2>
+          <div class="step-time"><span class="material-icons-round">schedule</span>約2分</div>
+        </div>
+      </div>
+      <p class="lead">いよいよ本体のインストールです。コマンド1行だけ！</p>
+
+      <!-- Windows -->
+      <div class="os win on">
+        <div class="sub">
+          <div class="sub-title"><span class="material-icons-round">shield</span>管理者の PowerShell を開く</div>
+          <div class="term">
+            <span class="material-icons-round">school</span>
+            <div><strong>「管理者として実行」って何？</strong><br>パソコン全体で使えるソフトを入れるには、「持ち主の許可」が必要です。この操作がその許可にあたります。</div>
+          </div>
+          <div class="ops">
+            <div class="ops-title"><span class="material-icons-round">touch_app</span>操作手順</div>
+            <ol class="ops-list">
+              <li>画面下のタスクバーの<strong>検索欄</strong>（虫メガネ）をクリック</li>
+              <li><strong>powershell</strong> と入力</li>
+              <li>「Windows PowerShell」を<strong>右クリック</strong> → <strong>「管理者として実行」</strong></li>
+              <li>「変更を許可しますか？」→ <strong>「はい」</strong></li>
+            </ol>
+          </div>
+          <p class="lead">PowerShell が開いたら、以下をコピーして<strong>右クリック</strong>で貼り付け → <kbd>Enter</kbd>：</p>
+          <div class="code">
+            <div class="code-top"><span class="code-lang">PowerShell（管理者）</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+            <div class="code-body"><code>npm install -g @anthropic-ai/claude-code</code></div>
+          </div>
+          <div class="callout info"><span class="material-icons-round">info</span>たくさん文字が流れますが正常です。1〜2分ほど待ちましょう。</div>
+        </div>
+      </div>
+
+      <!-- Mac -->
+      <div class="os mac">
+        <div class="sub">
+          <div class="sub-title"><span class="material-icons-round">terminal</span>ターミナルで実行</div>
+          <p class="lead">VS Code のターミナルに以下をコピペ → <kbd>Enter</kbd>：</p>
+          <div class="code">
+            <div class="code-top"><span class="code-lang">ターミナル</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+            <div class="code-body"><code>sudo npm install -g @anthropic-ai/claude-code</code></div>
+          </div>
+          <div class="callout warn"><span class="material-icons-round">warning</span><strong>パスワードを聞かれたら：</strong>Mac のログインパスワードを入力。<strong>画面には何も表示されません</strong>（●も出ません）が正常です。入力後 <kbd>Enter</kbd>。</div>
+          <div class="term">
+            <span class="material-icons-round">school</span>
+            <div><strong>sudo（スードゥ）って何？</strong><br>「管理者として実行して」という意味です。Windows の「管理者として実行」と同じ役割。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">check_circle</span>確認</div>
+        <p class="lead">以下をコピペして <kbd>Enter</kbd>：</p>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">確認コマンド</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>claude --version</code></div>
+        </div>
+        <div class="result ok"><span class="material-icons-round">check_circle</span>バージョン番号が出たら成功！</div>
+        <div class="result ng"><span class="material-icons-round">error</span>エラーが出たら → 画面を閉じて開き直してやり直す</div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 5 -->
+    <!-- ============================================================ -->
+    <div class="step" id="step5">
+      <div class="step-head">
+        <div class="step-badge">5</div>
+        <div class="step-head-text">
+          <h2>ログインする</h2>
+          <div class="step-time"><span class="material-icons-round">schedule</span>約2分</div>
+        </div>
+      </div>
+      <p class="lead">Claude Code を自分のアカウントで認証します。</p>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">play_arrow</span>Claude Code を起動</div>
+        <p class="lead"><span class="os win on">PowerShell（またはVS Codeのターミナル）</span><span class="os mac">ターミナル</span>で以下をコピペ → <kbd>Enter</kbd>：</p>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">起動コマンド</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>claude</code></div>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">open_in_browser</span>ブラウザで認証</div>
+        <div class="ops">
+          <div class="ops-title"><span class="material-icons-round">touch_app</span>操作手順</div>
+          <ol class="ops-list">
+            <li>自動でブラウザが開きます</li>
+            <li>Anthropic アカウントで<strong>ログイン</strong></li>
+            <li>「Claude Code にアクセスを許可しますか？」→ <strong>「Allow」</strong>をクリック</li>
+            <li>ブラウザに完了メッセージが出たら閉じてOK</li>
+          </ol>
+        </div>
+        <div class="callout info"><span class="material-icons-round">info</span><strong>選択肢が出たら：</strong>ターミナルで <kbd>↑</kbd><kbd>↓</kbd> キーで移動し <kbd>Enter</kbd> で決定します。マウスは使えません。</div>
+      </div>
+
+      <div class="callout ok"><span class="material-icons-round">celebration</span><strong>ログイン成功！</strong> 対話画面が表示されたら <code>/exit</code> と打って <kbd>Enter</kbd> で一旦終了しましょう。</div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 6 -->
+    <!-- ============================================================ -->
+    <div class="step" id="step6">
+      <div class="step-head">
+        <div class="step-badge">6</div>
+        <div class="step-head-text">
+          <h2>VS Code に Claude Code を追加する</h2>
+          <div class="step-time"><span class="material-icons-round">schedule</span>約3分</div>
+        </div>
+      </div>
+      <p class="lead">VS Code 内に Claude Code 専用のチャット画面を追加します。</p>
+
+      <div class="term">
+        <span class="material-icons-round">school</span>
+        <div><strong>拡張機能って何？</strong><br>スマホの「アプリ」と同じです。VS Code に新しい機能を追加できます。Step 1 で日本語パックを入れたのも拡張機能です。</div>
+      </div>
+
+      <!-- Mock -->
+      <div class="mock">
+        <div class="mock-bar mock-bar-mac"><div class="mock-dots"><span class="mock-dot r"></span><span class="mock-dot y"></span><span class="mock-dot g"></span></div><span class="mock-bar-t">Visual Studio Code</span></div><div class="mock-bar mock-bar-win" style="justify-content:space-between"><span class="mock-bar-t" style="margin-left:8px">Visual Studio Code</span><div class="mock-win-btns"><span class="mock-win-btn">─</span><span class="mock-win-btn">☐</span><span class="mock-win-btn close">✕</span></div></div>
+        <div class="mock-body">
+          <div class="mock-side">
+            <div class="mock-icon"><span class="material-icons-round">description</span></div>
+            <div class="mock-icon"><span class="material-icons-round">search</span></div>
+            <div class="mock-icon"><span class="material-icons-round">account_tree</span></div>
+            <div class="mock-icon"><span class="material-icons-round">play_arrow</span></div>
+            <div class="mock-icon on glow"><span class="material-icons-round">extension</span></div>
+          </div>
+          <div class="mock-main">
+            <div style="padding:10px;background:#252526;border-bottom:1px solid #414141">
+              <div style="background:#3C3C3C;border-radius:4px;padding:5px 10px;color:#CCC;font-size:.78rem;display:flex;align-items:center;gap:6px">
+                <span class="material-icons-round" style="font-size:13px;color:#888">search</span>Claude Code<span class="mock-cursor"></span>
+              </div>
+            </div>
+            <div style="padding:14px">
+              <div style="display:flex;gap:10px;align-items:center;padding:10px;background:#2D2D2D;border-radius:6px">
+                <div style="width:36px;height:36px;background:linear-gradient(135deg,#7C3AED,#A78BFA);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span class="material-icons-round" style="font-size:18px;color:#fff">terminal</span></div>
+                <div style="flex:1;min-width:0">
+                  <div style="color:#E8E8E8;font-weight:700;font-size:.82rem">Claude Code</div>
+                  <div style="color:#888;font-size:.68rem">Anthropic ✓</div>
+                </div>
+                <div style="background:#007ACC;color:#fff;padding:3px 14px;border-radius:4px;font-size:.72rem;font-weight:700;font-family:var(--f-sans)">Install</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ops">
+        <div class="ops-title"><span class="material-icons-round">touch_app</span>操作手順</div>
+        <ol class="ops-list">
+          <li>左端の<strong>ブロック型アイコン</strong>（拡張機能）をクリック</li>
+          <li>検索欄に <strong>Claude Code</strong> と入力</li>
+          <li>発行者「<strong>Anthropic ✓</strong>」のものを見つける</li>
+          <li>青い <strong>Install</strong> ボタンをクリック</li>
+          <li>左サイドバーに Claude アイコンが追加されたら完了！</li>
+        </ol>
+      </div>
+
+      <div class="callout info"><span class="material-icons-round">lightbulb</span><strong>うまくいかない場合：</strong>ターミナルで <code>code --install-extension anthropic.claude-code</code> を実行してもOK。</div>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">open_in_new</span>Claude Code パネルを開く</div>
+        <div class="ops">
+          <div class="ops-title"><span class="material-icons-round">touch_app</span>操作手順</div>
+          <ol class="ops-list">
+            <li>左サイドバーの <strong>Claude Code アイコン</strong> をクリック</li>
+            <li>チャット画面が表示されます。ここに日本語で話しかけて使います！</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 7 -->
+    <!-- ============================================================ -->
+    <div class="step" id="step7">
+      <div class="step-head">
+        <div class="step-badge">7</div>
+        <div class="step-head-text">
+          <h2>使ってみよう！</h2>
+          <div class="step-time"><span class="material-icons-round">schedule</span>約2分</div>
+        </div>
+      </div>
+      <p class="lead">セットアップ完了！動くか試してみましょう。</p>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">folder_open</span>作業フォルダを開く</div>
+        <div class="ops">
+          <div class="ops-title"><span class="material-icons-round">touch_app</span>操作手順</div>
+          <ol class="ops-list">
+            <li>デスクトップで右クリック → <strong>「新規作成」→「フォルダー」</strong> → 名前は「test」など何でもOK</li>
+            <li>VS Code メニュー <strong>「ファイル」→「フォルダーを開く」</strong></li>
+            <li>作ったフォルダを選んで <strong>「フォルダーの選択」</strong></li>
+            <li>「信頼しますか？」→ <strong>「はい」</strong></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">chat</span>Claude に話しかけてみよう</div>
+        <p class="lead">Claude Code パネルに以下を入力して送信：</p>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">Claude Code に送るメッセージ</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>「Hello World」と大きく表示するHTMLファイルを作って</code></div>
+        </div>
+        <p class="lead">Claude がファイルを作成してくれたら、それをブラウザで開いて確認しましょう。</p>
+        <div class="callout info"><span class="material-icons-round">info</span>「ファイルを作成してもいいですか？」と聞かれたら許可してください。</div>
+      </div>
+
+      <div class="callout ok" style="margin-top:var(--sp-4)"><span class="material-icons-round">auto_awesome</span><strong>おめでとうございます！</strong> セットアップ完了です。「〇〇なサイト作って」「ここの色変えて」など、日本語で何でも話しかけてみてください。</div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- DRILL: はじめての実践 -->
+    <!-- ============================================================ -->
+    <div class="drill" id="drill">
+      <div class="drill-head">
+        <div class="drill-icon"><span class="material-icons-round">fitness_center</span></div>
+        <div class="drill-head-text">
+          <h2>はじめての実践ドリル</h2>
+          <p>ここまでのセットアップが完了した方向け。実際に Claude Code を動かしてみましょう！</p>
+        </div>
+      </div>
+
+      <!-- ドリル1 -->
+      <div class="drill-item">
+        <div class="drill-num"><span class="material-icons-round" style="font-size:14px">looks_one</span>ドリル 1</div>
+        <div class="drill-task">Claude Code を起動して日本語設定する</div>
+        <div class="drill-desc">VS Code のターミナルに以下をコピペして <kbd>Enter</kbd>：</div>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">ターミナルに入力</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>claude</code></div>
+        </div>
+        <div class="drill-desc">Claude Code が起動したら、最初にこう伝えましょう：</div>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">Claude Code に送る</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>日本語で会話してください。コード内のコメントも日本語でお願いします。</code></div>
+        </div>
+        <div class="drill-expect"><span class="material-icons-round">check_circle</span>Claude が日本語で「了解しました」のように返事をしたら成功！</div>
+      </div>
+
+      <!-- ドリル2 -->
+      <div class="drill-item">
+        <div class="drill-num"><span class="material-icons-round" style="font-size:14px">looks_two</span>ドリル 2</div>
+        <div class="drill-task">はじめてのファイルを作ってもらう</div>
+        <div class="drill-desc">Claude Code にこう伝えてみましょう：</div>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">Claude Code に送る</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>「こんにちは！」と大きく表示されるHTMLファイルを作ってください。背景はパステルカラーで、かわいいデザインにしてください。</code></div>
+        </div>
+        <div class="drill-desc">Claude が「ファイルを作成してもいいですか？」と聞いてきたら <strong>許可</strong>してください。</div>
+        <div class="drill-expect"><span class="material-icons-round">check_circle</span>左のファイル一覧に <code>index.html</code> が作られます。右クリック →「既定のブラウザで開く」で確認！</div>
+      </div>
+
+      <!-- ドリル3 -->
+      <div class="drill-item">
+        <div class="drill-num"><span class="material-icons-round" style="font-size:14px">looks_3</span>ドリル 3</div>
+        <div class="drill-task">作ったファイルを修正してもらう</div>
+        <div class="drill-desc">そのまま Claude Code に追加の指示を出しましょう：</div>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">Claude Code に送る</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>「自分の名前」と「今日の日付」も表示されるようにしてください。フォントをもっとおしゃれにしてください。</code></div>
+        </div>
+        <div class="drill-expect"><span class="material-icons-round">check_circle</span>ブラウザをリロード（<span class="os win on"><kbd>Ctrl</kbd>+<kbd>R</kbd></span><span class="os mac"><kbd>Cmd</kbd>+<kbd>R</kbd></span>）すると変更が反映されます！</div>
+      </div>
+
+      <!-- ドリル4 -->
+      <div class="drill-item">
+        <div class="drill-num"><span class="material-icons-round" style="font-size:14px">looks_4</span>ドリル 4</div>
+        <div class="drill-task">困ったときの聞き方を練習する</div>
+        <div class="drill-desc">何かうまくいかないときは、Claude Code にそのまま聞けばOKです：</div>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">Claude Code に送る（例）</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>今作ったファイルの内容をわかりやすく説明してください</code></div>
+        </div>
+        <div class="drill-expect"><span class="material-icons-round">check_circle</span>Claude がコードの内容を日本語で丁寧に説明してくれます。</div>
+      </div>
+
+      <!-- ドリル5 -->
+      <div class="drill-item">
+        <div class="drill-num"><span class="material-icons-round" style="font-size:14px">looks_5</span>ドリル 5</div>
+        <div class="drill-task">終了と再開の方法を知る</div>
+        <div class="drill-desc">作業を終わるときは：</div>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">Claude Code に送る</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>/exit</code></div>
+        </div>
+        <div class="drill-desc">次に使いたいときは、ターミナルでまた <code>claude</code> と打つだけです。</div>
+        <div class="drill-desc">VS Code の Claude Code パネル（左サイドバーのアイコン）からも起動できます。</div>
+        <div class="drill-expect"><span class="material-icons-round">check_circle</span>ドリル全5問クリア！ おめでとうございます！もう何でも作れます。</div>
+      </div>
+
+      <!-- 次のステップへの導線 -->
+      <div style="margin-top:var(--sp-6);padding:var(--sp-5);background:var(--c-primary-light);border-radius:var(--r-md);text-align:center">
+        <p style="font-size:.95rem;font-weight:600;color:var(--c-primary-dark);margin-bottom:var(--sp-3)">
+          <span class="material-icons-round" style="vertical-align:-4px;margin-right:4px">arrow_forward</span>
+          次のステップ：作ったサイトをインターネットに公開しよう！
+        </p>
+        <p style="font-size:.85rem;color:var(--c-text-2);margin-bottom:var(--sp-4)">GitHub の初期設定をすれば、あとは Claude Code にコピペするだけで公開できます。</p>
+        <a href="publish.html" style="display:inline-flex;align-items:center;gap:8px;background:var(--c-primary);color:#fff;padding:12px 28px;border-radius:var(--r-full);font-size:.9rem;font-weight:600;box-shadow:0 4px 16px rgba(124,58,237,.25);transition:all .2s;text-decoration:none">
+          <span class="material-icons-round" style="font-size:18px">public</span>公開ガイドへ進む
+        </a>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- FAQ -->
+    <!-- ============================================================ -->
+    <div class="faq-wrap" id="faq">
+      <div class="faq-head">
+        <h2>困ったときは</h2>
+        <p>エラーが出ても大丈夫。ほとんどは以下で解決します。</p>
+      </div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>「node」や「claude」が「認識されていません」と出る</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">VS Code（またはPowerShell）を一度×で閉じて、開き直してください。それでも出る場合はパソコンを再起動してください。</div></div></div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>Macで「permission denied」と出る</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">コマンドの先頭に <code>sudo</code> をつけて実行してください。パスワード入力中は画面に何も表示されませんが正常です。</div></div></div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>ターミナルが消えた・見つからない</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">メニュー「ターミナル」→「新しいターミナル」で開き直せます。ショートカット：<kbd>Ctrl</kbd>+<kbd>`</kbd>（Win）/ <kbd>Cmd</kbd>+<kbd>`</kbd>（Mac）。</div></div></div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>ターミナルに文字が打てない</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">ターミナルの黒い画面を一度クリックしてから入力してください。また、日本語入力モードだと正しく動かないので<strong>半角英数</strong>に切り替えてください。</div></div></div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>コピペのやり方がわからない</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner"><strong>コピー：</strong>各コマンドの「コピー」ボタンを押すだけ。<br><strong>貼り付け：</strong>VS Codeのターミナル → <kbd>Ctrl</kbd>+<kbd>V</kbd>（Win）/ <kbd>Cmd</kbd>+<kbd>V</kbd>（Mac）。PowerShellは右クリックで貼り付け。その後 <kbd>Enter</kbd> で実行。</div></div></div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>Claude Codeは無料で使える？</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">インストールは無料ですが、利用には有料プランが必要です。<strong>Claude Pro（月$20 ≒ 約3,000円）</strong>がおすすめ。Max（$100〜）やAPI従量課金もあります。</div></div></div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>日本語化できない</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">Japanese Language Pack インストール後、VS Codeの再起動が必要です。通知が出ない場合：<span class="os win on"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></span><span class="os mac"><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></span> →「Configure Display Language」→「日本語」を選択。</div></div></div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>アップデートするには？</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">ターミナルで <code>npm update -g @anthropic-ai/claude-code</code> を実行してください。</div></div></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Completion -->
+<section class="done-section">
+  <div class="done-icon"><span class="material-icons-round">rocket_launch</span></div>
+  <h2>準備完了！</h2>
+  <p>Claude Code であなたのアイデアをカタチにしましょう。日本語で話しかけるだけで、Webサイトもアプリも作れます。</p>
+  <a href="index.html" class="btn-primary"><span class="material-icons-round">home</span>トップページに戻る</a>
+</section>
+
+<footer class="footer">&copy; 2026 Claude Code Guide</footer>
+
+<!-- ==================== JS ==================== -->
+<script>
+// OS切り替え
+let curOS = navigator.userAgent.toLowerCase().includes('mac') ? 'mac' : 'win';
+
+function setOS(os) {
+  curOS = os;
+  document.body.classList.toggle('os-win', os === 'win');
+  document.body.classList.toggle('os-mac', os === 'mac');
+  document.querySelectorAll('.os').forEach(e => e.classList.toggle('on', e.classList.contains(os)));
+  document.querySelectorAll('[data-os]').forEach(b => b.classList.toggle('active', b.dataset.os === os));
+}
+setOS(curOS);
+
+// コピー
+function cp(btn) {
+  const c = btn.closest('.code').querySelector('code').textContent;
+  navigator.clipboard.writeText(c).then(() => {
+    btn.classList.add('ok');
+    btn.innerHTML = '<span class="material-icons-round">check</span>OK！';
+    setTimeout(() => { btn.classList.remove('ok'); btn.innerHTML = '<span class="material-icons-round">content_copy</span>コピー'; }, 2000);
+  });
+}
+
+// FAQ
+function tgl(b) { b.parentElement.classList.toggle('open'); }
+
+// Progress + Header
+window.addEventListener('scroll', () => {
+  const s = window.scrollY, d = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('pf').style.width = Math.min((s / d) * 100, 100) + '%';
+  document.getElementById('hd').classList.toggle('scrolled', s > 20);
+});
+
+// Sidebar active tracking
+const steps = document.querySelectorAll('.step, .drill, .faq-wrap');
+const navItems = document.querySelectorAll('.side-nav-item');
+const obsOpts = { rootMargin: '-80px 0px -60% 0px', threshold: 0 };
+const sObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navItems.forEach(n => n.classList.toggle('active', n.dataset.target === e.target.id));
+    }
+  });
+}, obsOpts);
+steps.forEach(s => sObs.observe(s));
+</script>
+</body>
+</html>

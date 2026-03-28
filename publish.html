@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Webサイトを公開する方法｜GitHub Pages 完全ガイド</title>
+  <meta name="description" content="Claude Codeで作ったWebサイトをGitHub Pagesで無料公開する方法。独自ドメイン設定、注意事項まで完全解説。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <style>
+    :root {
+      --c-bg:#F8F9FA;--c-surface:#FFFFFF;--c-surface-alt:#F1F3F5;--c-border:#E9ECEF;--c-border-light:#F1F3F5;
+      --c-text:#212529;--c-text-2:#495057;--c-text-3:#868E96;--c-text-inv:#FFFFFF;
+      --c-primary:#7C3AED;--c-primary-light:#EDE9FE;--c-primary-dark:#6D28D9;
+      --c-ok:#10B981;--c-ok-light:#ECFDF5;--c-ok-border:#A7F3D0;
+      --c-warn:#F59E0B;--c-warn-light:#FFFBEB;--c-warn-border:#FDE68A;
+      --c-err:#EF4444;--c-err-light:#FEF2F2;--c-err-border:#FECACA;
+      --c-info:#3B82F6;--c-info-light:#EFF6FF;--c-info-border:#BFDBFE;
+      --c-term:#7C3AED;--c-term-light:#F5F3FF;--c-term-border:#DDD6FE;
+      --c-code-bg:#1E1E2E;--c-code-header:#181825;--c-code-text:#CDD6F4;--c-code-border:#313244;
+      --c-danger:#DC2626;--c-danger-light:#FEF2F2;--c-danger-border:#FECACA;
+      --f-sans:'Noto Sans JP','Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+      --f-mono:'JetBrains Mono','Consolas','Courier New',monospace;
+      --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-10:40px;--sp-12:48px;--sp-16:64px;
+      --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;--r-full:9999px;
+      --sh-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+      --sh-md:0 4px 12px rgba(0,0,0,.06),0 2px 4px rgba(0,0,0,.04);
+      --sh-lg:0 12px 40px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.04);
+      --content-w:720px;--sidebar-w:260px;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth;font-size:16px;scroll-padding-top:100px}
+    body{font-family:var(--f-sans);color:var(--c-text);background:var(--c-bg);line-height:1.8;-webkit-font-smoothing:antialiased}
+    a{color:var(--c-primary);text-decoration:none}a:hover{text-decoration:underline}
+    code{font-family:var(--f-mono);font-size:.875em;background:var(--c-surface-alt);padding:2px 6px;border-radius:4px;color:var(--c-primary-dark)}
+    kbd{display:inline-block;background:var(--c-surface);border:1px solid var(--c-border);border-bottom-width:2px;border-radius:4px;padding:1px 7px;font-size:.8em;font-family:var(--f-mono);color:var(--c-text);line-height:1.6;white-space:nowrap}
+
+    /* Progress */
+    .progress-track{position:fixed;top:0;left:0;right:0;height:3px;background:var(--c-border);z-index:10000}
+    .progress-fill{height:100%;width:0%;background:var(--c-primary);transition:width .15s linear}
+
+    /* Header */
+    .header{position:fixed;top:3px;left:0;right:0;z-index:9999;background:rgba(248,249,250,.85);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
+    .header.scrolled{border-bottom-color:var(--c-border);box-shadow:var(--sh-sm)}
+    .header-inner{max-width:1200px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between}
+    .header-logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem;color:var(--c-text)}
+    .header-logo .material-icons-round{font-size:22px;color:var(--c-primary)}
+    .header-back{display:flex;align-items:center;gap:4px;font-size:.85rem;font-weight:500;color:var(--c-text-3)}
+    .header-back:hover{color:var(--c-primary);text-decoration:none}
+
+    /* Hero */
+    .hero{padding:120px 24px 64px;text-align:center;background:linear-gradient(180deg,#F0FDF4 0%,var(--c-bg) 100%)}
+    .hero-chip{display:inline-flex;align-items:center;gap:6px;background:var(--c-surface);border:1px solid var(--c-border);padding:6px 16px;border-radius:var(--r-full);font-size:.8rem;font-weight:600;color:var(--c-ok);margin-bottom:var(--sp-6);box-shadow:var(--sh-sm)}
+    .hero-chip .material-icons-round{font-size:16px}
+    .hero h1{font-size:clamp(1.75rem,4vw,2.5rem);font-weight:700;color:var(--c-text);line-height:1.4;margin-bottom:var(--sp-4);letter-spacing:-.02em}
+    .hero h1 em{font-style:normal;color:var(--c-primary)}
+    .hero>p{font-size:1.05rem;color:var(--c-text-2);max-width:540px;margin:0 auto var(--sp-8);line-height:1.9}
+    .hero-meta{display:flex;align-items:center;justify-content:center;gap:var(--sp-8);flex-wrap:wrap}
+    .hero-meta-item{display:flex;align-items:center;gap:6px;font-size:.9rem;font-weight:500;color:var(--c-text-2)}
+    .hero-meta-item .material-icons-round{font-size:18px;color:var(--c-primary)}
+
+    /* Layout */
+    .layout{max-width:1200px;margin:0 auto;padding:0 24px var(--sp-16);display:flex;gap:var(--sp-12);align-items:flex-start}
+    .main{flex:1;min-width:0;max-width:var(--content-w)}
+
+    /* Sidebar */
+    .side-nav{width:var(--sidebar-w);position:sticky;top:80px;flex-shrink:0}
+    .side-nav-inner{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-lg);padding:var(--sp-5)}
+    .side-nav-title{font-size:.75rem;font-weight:600;color:var(--c-text-3);text-transform:uppercase;letter-spacing:.08em;padding:var(--sp-2) var(--sp-3);margin-bottom:var(--sp-1)}
+    .side-nav-list{list-style:none}
+    .side-nav-item a{display:flex;align-items:center;gap:var(--sp-3);padding:8px 12px;border-radius:var(--r-sm);font-size:.85rem;font-weight:500;color:var(--c-text-3);transition:all .2s;text-decoration:none}
+    .side-nav-item a:hover{background:var(--c-surface-alt);color:var(--c-text)}
+    .side-nav-item.active a{background:var(--c-primary-light);color:var(--c-primary-dark);font-weight:600}
+    .side-nav-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:.7rem;font-weight:700;background:var(--c-surface-alt);color:var(--c-text-3);flex-shrink:0;transition:all .2s}
+    .side-nav-item.active .side-nav-num{background:var(--c-primary);color:var(--c-text-inv)}
+
+    /* Step Card */
+    .step{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-xl);padding:var(--sp-8) var(--sp-8) var(--sp-6);margin-bottom:var(--sp-6);transition:box-shadow .3s}
+    .step:hover{box-shadow:var(--sh-md)}
+    .step-head{display:flex;align-items:flex-start;gap:var(--sp-4);margin-bottom:var(--sp-5)}
+    .step-badge{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:var(--r-md);background:var(--c-primary);color:var(--c-text-inv);font-weight:700;font-size:1rem;flex-shrink:0}
+    .step-badge.prep{background:var(--c-text-3)}
+    .step-head-text h2{font-size:1.2rem;font-weight:700;color:var(--c-text);line-height:1.4}
+    .step-time{font-size:.8rem;color:var(--c-text-3);display:flex;align-items:center;gap:4px;margin-top:2px}
+    .step-time .material-icons-round{font-size:14px}
+    p.lead{font-size:.95rem;color:var(--c-text-2);line-height:1.85;margin-bottom:var(--sp-4)}
+
+    /* Sub */
+    .sub{padding:var(--sp-5) 0;border-top:1px solid var(--c-border-light)}
+    .sub:first-of-type{border-top:none;padding-top:0}
+    .sub-title{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:var(--c-text);margin-bottom:var(--sp-3)}
+    .sub-title .material-icons-round{font-size:18px;color:var(--c-primary)}
+
+    /* Term */
+    .term{display:flex;gap:var(--sp-3);background:var(--c-term-light);border:1px solid var(--c-term-border);border-radius:var(--r-md);padding:var(--sp-4) var(--sp-5);margin:var(--sp-3) 0 var(--sp-4);font-size:.88rem;line-height:1.8;color:#5B21B6}
+    .term .material-icons-round{font-size:18px;color:var(--c-term);flex-shrink:0;margin-top:3px}
+
+    /* Ops */
+    .ops{background:var(--c-surface-alt);border-radius:var(--r-md);padding:var(--sp-5);margin:var(--sp-3) 0}
+    .ops-title{font-size:.8rem;font-weight:600;color:var(--c-text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--sp-3);display:flex;align-items:center;gap:6px}
+    .ops-title .material-icons-round{font-size:16px}
+    .ops-list{list-style:none;counter-reset:ops}
+    .ops-list li{counter-increment:ops;display:flex;gap:var(--sp-3);padding:10px 0;border-bottom:1px solid var(--c-border);font-size:.9rem;color:var(--c-text-2);line-height:1.7}
+    .ops-list li:last-child{border-bottom:none;padding-bottom:0}
+    .ops-list li::before{content:counter(ops);display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:50%;background:var(--c-primary);color:var(--c-text-inv);font-size:.72rem;font-weight:700;flex-shrink:0;margin-top:1px}
+
+    /* Code */
+    .code{border-radius:var(--r-md);overflow:hidden;margin:var(--sp-3) 0;background:var(--c-code-bg);box-shadow:var(--sh-sm)}
+    .code-top{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 8px 16px;background:var(--c-code-header);border-bottom:1px solid var(--c-code-border)}
+    .code-lang{font-size:.7rem;color:#7F849C;font-family:var(--f-mono);font-weight:500}
+    .code-cp{display:flex;align-items:center;gap:5px;background:var(--c-code-border);border:none;color:var(--c-code-text);padding:5px 14px;border-radius:6px;cursor:pointer;font-size:.78rem;font-family:var(--f-sans);font-weight:600;transition:all .15s}
+    .code-cp:hover{background:#45475A}
+    .code-cp.ok{background:var(--c-ok);color:#fff}
+    .code-cp .material-icons-round{font-size:15px}
+    .code-body{padding:var(--sp-4) var(--sp-5);overflow-x:auto}
+    .code-body code{font-family:var(--f-mono);font-size:.85rem;color:var(--c-code-text);line-height:1.7;white-space:pre;background:none;padding:0;border-radius:0}
+
+    /* Callout */
+    .callout{display:flex;gap:var(--sp-3);padding:var(--sp-4) var(--sp-5);border-radius:var(--r-md);margin:var(--sp-3) 0;font-size:.88rem;line-height:1.8}
+    .callout .material-icons-round{font-size:20px;flex-shrink:0;margin-top:2px}
+    .callout.info{background:var(--c-info-light);border:1px solid var(--c-info-border);color:#1E40AF}
+    .callout.warn{background:var(--c-warn-light);border:1px solid var(--c-warn-border);color:#92400E}
+    .callout.ok{background:var(--c-ok-light);border:1px solid var(--c-ok-border);color:#065F46}
+    .callout.err{background:var(--c-err-light);border:1px solid var(--c-err-border);color:#991B1B}
+
+    /* できる/できない 表 */
+    .cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin:var(--sp-4) 0}
+    .cap-card{border-radius:var(--r-md);padding:var(--sp-5);border:1px solid var(--c-border)}
+    .cap-card.yes{background:var(--c-ok-light);border-color:var(--c-ok-border)}
+    .cap-card.no{background:var(--c-surface-alt);border-color:var(--c-border)}
+    .cap-card h3{font-size:.9rem;font-weight:700;margin-bottom:var(--sp-3);display:flex;align-items:center;gap:6px}
+    .cap-card.yes h3{color:#065F46}
+    .cap-card.no h3{color:var(--c-text-3)}
+    .cap-card h3 .material-icons-round{font-size:18px}
+    .cap-list{list-style:none}
+    .cap-list li{display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:.85rem;color:var(--c-text-2);line-height:1.6}
+    .cap-list li .material-icons-round{font-size:16px;flex-shrink:0;margin-top:2px}
+    .cap-card.yes .cap-list .material-icons-round{color:var(--c-ok)}
+    .cap-card.no .cap-list .material-icons-round{color:var(--c-text-3)}
+    .cap-summary{text-align:center;padding:var(--sp-4);background:var(--c-primary-light);border-radius:var(--r-md);margin:var(--sp-4) 0;font-size:.9rem;font-weight:600;color:var(--c-primary-dark)}
+
+    /* 注意事項の警告カード */
+    .warn-card{background:var(--c-surface);border:2px solid var(--c-err-border);border-radius:var(--r-xl);padding:var(--sp-8);margin-bottom:var(--sp-6)}
+    .warn-card-head{display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-5)}
+    .warn-card-icon{width:44px;height:44px;border-radius:var(--r-md);background:var(--c-err);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .warn-card-icon .material-icons-round{font-size:24px;color:#fff}
+    .warn-card-head h2{font-size:1.2rem;font-weight:700;color:var(--c-err)}
+    .warn-card-head p{font-size:.82rem;color:var(--c-text-3)}
+
+    .rule{padding:var(--sp-5) 0;border-top:1px solid var(--c-err-border)}
+    .rule:first-of-type{border-top:none;padding-top:0}
+    .rule-head{display:flex;align-items:center;gap:8px;margin-bottom:var(--sp-2)}
+    .rule-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+    .rule-icon.ng{background:var(--c-err-light);color:var(--c-err)}
+    .rule-icon.caution{background:var(--c-warn-light);color:var(--c-warn)}
+    .rule-head h3{font-size:.95rem;font-weight:700;color:var(--c-text)}
+    .rule p{font-size:.88rem;color:var(--c-text-2);line-height:1.85;margin-left:36px}
+    .rule .example{margin:var(--sp-2) 0 0 36px;padding:var(--sp-3) var(--sp-4);background:var(--c-surface-alt);border-radius:var(--r-sm);font-size:.84rem;line-height:1.7}
+    .rule .example strong{color:var(--c-err)}
+    .rule .example .ok-text{color:var(--c-ok)}
+
+    /* ==================== 毎回ワークフロー ==================== */
+    .wf { background: var(--c-surface); border: 2px solid var(--c-primary); border-radius: var(--r-xl); padding: var(--sp-8); margin-bottom: var(--sp-6); }
+    .wf-head { display: flex; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-6); }
+    .wf-icon { width: 48px; height: 48px; border-radius: var(--r-md); background: linear-gradient(135deg, var(--c-primary), #A78BFA); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .wf-icon .material-icons-round { font-size: 24px; color: #fff; }
+    .wf-head-text h2 { font-size: 1.2rem; font-weight: 700; color: var(--c-text); }
+    .wf-head-text p { font-size: .85rem; color: var(--c-text-3); }
+    .wf-step { position: relative; padding: var(--sp-5); padding-left: var(--sp-10); margin-bottom: var(--sp-4); background: var(--c-surface-alt); border: 1px solid var(--c-border); border-radius: var(--r-md); }
+    .wf-step:last-child { margin-bottom: 0; }
+    .wf-step::before { content: attr(data-num); position: absolute; left: 12px; top: 18px; width: 24px; height: 24px; border-radius: 50%; background: var(--c-primary); color: #fff; font-size: .72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .wf-step-title { font-size: .95rem; font-weight: 700; color: var(--c-text); margin-bottom: var(--sp-2); }
+    .wf-step-desc { font-size: .88rem; color: var(--c-text-2); line-height: 1.8; margin-bottom: var(--sp-2); }
+    .wf-arrow { text-align: center; color: var(--c-text-3); margin: var(--sp-2) 0; font-size: 20px; }
+    .wf-note { margin-top: var(--sp-5); padding: var(--sp-4) var(--sp-5); background: var(--c-primary-light); border-radius: var(--r-md); font-size: .88rem; color: var(--c-primary-dark); text-align: center; font-weight: 600; }
+
+    /* FAQ */
+    .faq-wrap{margin-top:var(--sp-8)}
+    .faq-head{margin-bottom:var(--sp-6)}
+    .faq-head h2{font-size:1.3rem;font-weight:700}
+    .faq-head p{font-size:.9rem;color:var(--c-text-2);margin-top:var(--sp-1)}
+    .faq{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-md);margin-bottom:var(--sp-2);overflow:hidden}
+    .faq-q{width:100%;padding:var(--sp-4) var(--sp-5);border:none;background:none;text-align:left;cursor:pointer;font-family:var(--f-sans);font-size:.9rem;font-weight:600;color:var(--c-text);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);transition:background .2s}
+    .faq-q:hover{background:var(--c-surface-alt)}
+    .faq-q .material-icons-round{font-size:20px;color:var(--c-text-3);transition:transform .3s}
+    .faq.open .faq-q .material-icons-round{transform:rotate(180deg)}
+    .faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease}
+    .faq.open .faq-a{max-height:500px}
+    .faq-a-inner{padding:0 var(--sp-5) var(--sp-5);font-size:.88rem;color:var(--c-text-2);line-height:1.9}
+
+    /* Completion */
+    .done-section{text-align:center;padding:var(--sp-16) var(--sp-6);background:linear-gradient(180deg,var(--c-bg),#F0FDF4)}
+    .done-icon{width:72px;height:72px;border-radius:50%;background:var(--c-ok);display:flex;align-items:center;justify-content:center;margin:0 auto var(--sp-6);box-shadow:0 8px 32px rgba(16,185,129,.25)}
+    .done-icon .material-icons-round{font-size:36px;color:#fff}
+    .done-section h2{font-size:1.5rem;font-weight:700;margin-bottom:var(--sp-3)}
+    .done-section p{font-size:.95rem;color:var(--c-text-2);max-width:440px;margin:0 auto var(--sp-8);line-height:1.9}
+    .btn-primary{display:inline-flex;align-items:center;gap:8px;background:var(--c-primary);color:#fff;padding:14px 32px;border-radius:var(--r-full);font-size:.95rem;font-weight:600;box-shadow:0 4px 16px rgba(124,58,237,.25);transition:all .2s}
+    .btn-primary:hover{background:var(--c-primary-dark);transform:translateY(-1px);text-decoration:none;color:#fff}
+
+    .footer{padding:var(--sp-8) var(--sp-6);text-align:center;font-size:.8rem;color:var(--c-text-3);border-top:1px solid var(--c-border)}
+
+    /* Responsive */
+    @media(max-width:960px){.side-nav{display:none}.layout{max-width:var(--content-w)}.main{max-width:100%}}
+    @media(max-width:600px){
+      .hero{padding:100px 16px 48px}.hero h1{font-size:1.5rem}
+      .layout{padding:0 16px var(--sp-12)}.step,.warn-card{padding:var(--sp-6) var(--sp-5) var(--sp-5)}
+      .cap-grid{grid-template-columns:1fr}
+      .rule p,.rule .example{margin-left:0}
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill" id="pf"></div></div>
+
+<header class="header" id="hd">
+  <div class="header-inner">
+    <a href="index.html" class="header-logo"><span class="material-icons-round">public</span>公開ガイド</a>
+    <a href="index.html" class="header-back"><span class="material-icons-round" style="font-size:18px">arrow_back</span>トップに戻る</a>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-chip"><span class="material-icons-round">cloud_upload</span>無料で世界に公開</div>
+  <h1>作ったサイトを<br><em>インターネットに公開</em>する方法</h1>
+  <p>Claude Code で作ったWebサイトを GitHub Pages で無料公開。独自ドメインの設定方法や、公開前に必ず知っておくべき注意事項も解説します。</p>
+  <div class="hero-meta">
+    <span class="hero-meta-item"><span class="material-icons-round">schedule</span>所要時間 約15分</span>
+    <span class="hero-meta-item"><span class="material-icons-round">payments</span>費用 無料</span>
+  </div>
+</section>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <nav class="side-nav">
+    <div class="side-nav-inner">
+      <div class="side-nav-title">もくじ</div>
+      <ul class="side-nav-list" id="snList">
+        <li class="side-nav-item" data-target="about"><a href="#about"><span class="side-nav-num">1</span>GitHub Pagesとは</a></li>
+        <li class="side-nav-item" data-target="account"><a href="#account"><span class="side-nav-num">2</span>GitHubアカウント作成</a></li>
+        <li class="side-nav-item" data-target="repo"><a href="#repo"><span class="side-nav-num">3</span>リポジトリ作成</a></li>
+        <li class="side-nav-item" data-target="upload"><a href="#upload"><span class="side-nav-num">4</span>ファイルをアップ</a></li>
+        <li class="side-nav-item" data-target="publish"><a href="#publish"><span class="side-nav-num">5</span>公開設定</a></li>
+        <li class="side-nav-item" data-target="domain"><a href="#domain"><span class="side-nav-num">6</span>独自ドメイン設定</a></li>
+        <li class="side-nav-item" data-target="capability"><a href="#capability"><span class="side-nav-num">?</span>できること一覧</a></li>
+        <li class="side-nav-item" data-target="rules"><a href="#rules"><span class="side-nav-num">!</span>注意事項</a></li>
+        <li class="side-nav-item" data-target="workflow"><a href="#workflow"><span class="side-nav-num" style="background:linear-gradient(135deg,var(--c-primary),#A78BFA);color:#fff">★</span>毎回のフロー</a></li>
+        <li class="side-nav-item" data-target="faq"><a href="#faq"><span class="side-nav-num">?</span>FAQ</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ============================================================ -->
+    <!-- STEP 1: GitHub Pages とは -->
+    <!-- ============================================================ -->
+    <div class="step" id="about">
+      <div class="step-head">
+        <div class="step-badge">1</div>
+        <div class="step-head-text"><h2>GitHub Pages とは</h2></div>
+      </div>
+      <div class="term">
+        <span class="material-icons-round">school</span>
+        <div><strong>GitHub Pages（ギットハブ・ページズ）って何？</strong><br>GitHub が提供する<strong>無料のWebサイト公開サービス</strong>です。HTML/CSS/JavaScript で作ったサイトを、世界中の誰でもアクセスできる状態にできます。サーバーの知識は一切不要。ファイルをアップロードするだけです。</div>
+      </div>
+      <p class="lead">Claude Code で作ったHTMLファイルを公開するのに最適な方法です。以下のメリットがあります：</p>
+      <ul style="list-style:none;margin-bottom:var(--sp-4)">
+        <li style="display:flex;gap:8px;padding:6px 0;font-size:.9rem;color:var(--c-text-2)"><span class="material-icons-round" style="font-size:18px;color:var(--c-ok)">check_circle</span><strong>完全無料</strong> — サーバー代は一切かかりません</li>
+        <li style="display:flex;gap:8px;padding:6px 0;font-size:.9rem;color:var(--c-text-2)"><span class="material-icons-round" style="font-size:18px;color:var(--c-ok)">check_circle</span><strong>HTTPS対応</strong> — セキュリティも安心</li>
+        <li style="display:flex;gap:8px;padding:6px 0;font-size:.9rem;color:var(--c-text-2)"><span class="material-icons-round" style="font-size:18px;color:var(--c-ok)">check_circle</span><strong>独自ドメイン設定可能</strong> — 自分のURLで公開できる</li>
+        <li style="display:flex;gap:8px;padding:6px 0;font-size:.9rem;color:var(--c-text-2)"><span class="material-icons-round" style="font-size:18px;color:var(--c-ok)">check_circle</span><strong>高速・安定</strong> — GitHubのインフラで安定稼働</li>
+      </ul>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 2: GitHub アカウント作成 -->
+    <!-- ============================================================ -->
+    <div class="step" id="account">
+      <div class="step-head">
+        <div class="step-badge">2</div>
+        <div class="step-head-text"><h2>GitHub アカウントを作成する</h2><div class="step-time"><span class="material-icons-round">schedule</span>約3分</div></div>
+      </div>
+      <div class="term">
+        <span class="material-icons-round">school</span>
+        <div><strong>GitHub（ギットハブ）って何？</strong><br>プログラムのファイルを保管・共有するためのサービスです。クラウド上の「ファイル置き場」のようなものです。無料でアカウントが作れます。</div>
+      </div>
+      <div class="ops">
+        <div class="ops-title"><span class="material-icons-round">touch_app</span>操作手順</div>
+        <ol class="ops-list">
+          <li><a href="https://github.com/" target="_blank" rel="noopener">github.com</a> を開く</li>
+          <li>右上の <strong>「Sign up」</strong> をクリック</li>
+          <li><strong>メールアドレス</strong>を入力 →<strong>パスワード</strong>を設定 →<strong>ユーザー名</strong>を決める</li>
+          <li>メールに届いた<strong>認証コード</strong>を入力</li>
+          <li>アカウント作成完了！</li>
+        </ol>
+      </div>
+      <div class="callout info"><span class="material-icons-round">info</span><strong>ユーザー名はURLの一部になります。</strong>公開されるURLは <code>ユーザー名.github.io</code> の形式になるので、覚えやすい名前にしましょう。</div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 3: リポジトリ作成 -->
+    <!-- ============================================================ -->
+    <div class="step" id="repo">
+      <div class="step-head">
+        <div class="step-badge">3</div>
+        <div class="step-head-text"><h2>リポジトリ（保管場所）を作成する</h2><div class="step-time"><span class="material-icons-round">schedule</span>約2分</div></div>
+      </div>
+      <div class="term">
+        <span class="material-icons-round">school</span>
+        <div><strong>リポジトリって何？</strong><br>ファイルを保管するための「フォルダ」のようなものです。1つのWebサイトにつき1つのリポジトリを作ります。</div>
+      </div>
+      <div class="ops">
+        <div class="ops-title"><span class="material-icons-round">touch_app</span>操作手順</div>
+        <ol class="ops-list">
+          <li>GitHub にログインした状態で、右上の <strong>「+」ボタン</strong> → <strong>「New repository」</strong> をクリック</li>
+          <li><strong>Repository name</strong> に名前を入力（例：<code>my-website</code>）</li>
+          <li><strong>Public</strong> を選択（公開するので Public にする必要があります）</li>
+          <li>「<strong>Add a README file</strong>」に<strong>チェックを入れる</strong></li>
+          <li><strong>「Create repository」</strong> をクリック</li>
+        </ol>
+      </div>
+      <div class="callout info"><span class="material-icons-round">info</span><strong>名前の付け方：</strong>英数字とハイフン（-）が使えます。日本語は使えません。サイトの内容がわかる名前がおすすめ（例：<code>portfolio</code>、<code>my-lp</code>）。</div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 4: ファイルアップロード -->
+    <!-- ============================================================ -->
+    <div class="step" id="upload">
+      <div class="step-head">
+        <div class="step-badge">4</div>
+        <div class="step-head-text"><h2>ファイルをアップロードする</h2><div class="step-time"><span class="material-icons-round">schedule</span>約3分</div></div>
+      </div>
+      <p class="lead">Claude Code で作ったファイル（HTML、CSS、画像など）をリポジトリにアップロードします。</p>
+
+      <div class="ops">
+        <div class="ops-title"><span class="material-icons-round">touch_app</span>操作手順</div>
+        <ol class="ops-list">
+          <li>作成したリポジトリのページで <strong>「Add file」</strong> → <strong>「Upload files」</strong> をクリック</li>
+          <li>Claude Code で作ったファイルを<strong>ドラッグ＆ドロップ</strong>（またはファイル選択）</li>
+          <li>下部の <strong>「Commit changes」</strong> をクリック</li>
+        </ol>
+      </div>
+
+      <div class="callout warn"><span class="material-icons-round">warning</span><strong>重要：</strong>トップページのファイル名は必ず <code>index.html</code> にしてください。GitHub Pages は <code>index.html</code> を最初に表示するファイルとして認識します。</div>
+
+      <div class="callout info"><span class="material-icons-round">lightbulb</span><strong>ファイルを更新したいとき：</strong>同じ手順でファイルを再アップロードすれば上書きされます。変更は数分で反映されます。</div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 5: 公開設定 -->
+    <!-- ============================================================ -->
+    <div class="step" id="publish">
+      <div class="step-head">
+        <div class="step-badge">5</div>
+        <div class="step-head-text"><h2>GitHub Pages を有効にして公開する</h2><div class="step-time"><span class="material-icons-round">schedule</span>約2分</div></div>
+      </div>
+
+      <div class="ops">
+        <div class="ops-title"><span class="material-icons-round">touch_app</span>操作手順</div>
+        <ol class="ops-list">
+          <li>リポジトリページで上部の <strong>「Settings」</strong>（歯車アイコン）をクリック</li>
+          <li>左メニューの <strong>「Pages」</strong> をクリック</li>
+          <li>「Source」のドロップダウンで <strong>「Deploy from a branch」</strong> を選択</li>
+          <li>Branch を <strong>「main」</strong>、フォルダを <strong>「/ (root)」</strong> に設定して <strong>「Save」</strong></li>
+          <li>数分待つと、上部に公開URLが表示されます</li>
+        </ol>
+      </div>
+
+      <div class="callout ok"><span class="material-icons-round">celebration</span><strong>公開完了！</strong> URLは <code>https://ユーザー名.github.io/リポジトリ名/</code> の形式です。このURLを誰かに共有すれば、世界中からアクセスできます。</div>
+
+      <div class="callout info"><span class="material-icons-round">info</span><strong>反映まで少し時間がかかります。</strong>初回は1〜5分ほどかかることがあります。404エラーが出ても、しばらく待ってからリロードしてみてください。</div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- STEP 6: 独自ドメイン -->
+    <!-- ============================================================ -->
+    <div class="step" id="domain">
+      <div class="step-head">
+        <div class="step-badge">6</div>
+        <div class="step-head-text"><h2>独自ドメインを設定する（任意）</h2><div class="step-time"><span class="material-icons-round">schedule</span>約10分</div></div>
+      </div>
+      <p class="lead"><code>github.io</code> のURLではなく、自分だけのURL（例：<code>www.example.com</code>）で公開できます。ドメイン代のみ必要です（年間1,000〜3,000円程度）。</p>
+
+      <div class="term">
+        <span class="material-icons-round">school</span>
+        <div><strong>独自ドメインって何？</strong><br>「example.com」のような、自分専用のWebアドレスのことです。お名前.com、ムームードメイン、Google Domains などで購入できます。</div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">shopping_cart</span>ドメインを購入する</div>
+        <p class="lead">以下のサービスでドメインを購入してください：</p>
+        <ul style="list-style:none;margin-bottom:var(--sp-3)">
+          <li style="display:flex;gap:8px;padding:4px 0;font-size:.9rem;color:var(--c-text-2)"><span class="material-icons-round" style="font-size:16px;color:var(--c-primary)">link</span><a href="https://www.onamae.com/" target="_blank" rel="noopener">お名前.com</a> — 国内最大手、セールが多い</li>
+          <li style="display:flex;gap:8px;padding:4px 0;font-size:.9rem;color:var(--c-text-2)"><span class="material-icons-round" style="font-size:16px;color:var(--c-primary)">link</span><a href="https://muumuu-domain.com/" target="_blank" rel="noopener">ムームードメイン</a> — シンプルで使いやすい</li>
+          <li style="display:flex;gap:8px;padding:4px 0;font-size:.9rem;color:var(--c-text-2)"><span class="material-icons-round" style="font-size:16px;color:var(--c-primary)">link</span><a href="https://www.xdomain.ne.jp/" target="_blank" rel="noopener">Xdomain</a> — Xserver 系列で安定</li>
+        </ul>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">dns</span>DNS設定をする</div>
+        <p class="lead">ドメインの管理画面で「DNS設定」を開き、以下のレコードを追加します：</p>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">DNSレコード設定</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>タイプ: CNAME
+ホスト: www
+値:    ユーザー名.github.io</code></div>
+        </div>
+        <p class="lead">ルートドメイン（www なし）も使いたい場合は、A レコードも追加します：</p>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">Aレコード（4つすべて追加）</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>185.199.108.153
+185.199.109.153
+185.199.110.153
+185.199.111.153</code></div>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title"><span class="material-icons-round">settings</span>GitHub 側で設定</div>
+        <div class="ops">
+          <div class="ops-title"><span class="material-icons-round">touch_app</span>操作手順</div>
+          <ol class="ops-list">
+            <li>リポジトリの <strong>Settings → Pages</strong> を開く</li>
+            <li>「Custom domain」に<strong>自分のドメイン</strong>（例：<code>www.example.com</code>）を入力</li>
+            <li><strong>「Save」</strong> をクリック</li>
+            <li>「Enforce HTTPS」に<strong>チェックを入れる</strong>（必ず！）</li>
+          </ol>
+        </div>
+        <div class="callout info"><span class="material-icons-round">info</span>DNS の反映には<strong>最大24〜48時間</strong>かかることがあります。すぐに表示されなくても焦らず待ちましょう。</div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- できること / できないこと -->
+    <!-- ============================================================ -->
+    <div class="step" id="capability">
+      <div class="step-head">
+        <div class="step-badge" style="background:var(--c-info)">?</div>
+        <div class="step-head-text"><h2>GitHub Pages でできること・できないこと</h2></div>
+      </div>
+      <p class="lead">公開前に、GitHub Pages の対応範囲を知っておきましょう。</p>
+
+      <div class="cap-grid">
+        <div class="cap-card yes">
+          <h3><span class="material-icons-round">check_circle</span>できること</h3>
+          <ul class="cap-list">
+            <li><span class="material-icons-round">check</span>HTML / CSS / JavaScript の静的サイト</li>
+            <li><span class="material-icons-round">check</span>画像・動画の埋め込み</li>
+            <li><span class="material-icons-round">check</span>お問い合わせフォーム（外部サービス連携）</li>
+            <li><span class="material-icons-round">check</span>Google Analytics（アクセス解析）</li>
+            <li><span class="material-icons-round">check</span>独自ドメイン設定</li>
+            <li><span class="material-icons-round">check</span>レスポンシブデザイン</li>
+          </ul>
+        </div>
+        <div class="cap-card no">
+          <h3><span class="material-icons-round">block</span>できないこと</h3>
+          <ul class="cap-list">
+            <li><span class="material-icons-round">close</span>データベース連携</li>
+            <li><span class="material-icons-round">close</span>ユーザーログイン機能</li>
+            <li><span class="material-icons-round">close</span>決済・カート機能</li>
+            <li><span class="material-icons-round">close</span>サーバーサイド処理（PHP等）</li>
+            <li><span class="material-icons-round">close</span>動的なコンテンツ生成</li>
+            <li><span class="material-icons-round">close</span>大容量ファイルの配信</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cap-summary">「見せる」「読ませる」サイト（LP・ポートフォリオ・紹介ページ等）なら十分対応可能です</div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- 注意事項 -->
+    <!-- ============================================================ -->
+    <div class="warn-card" id="rules">
+      <div class="warn-card-head">
+        <div class="warn-card-icon"><span class="material-icons-round">gavel</span></div>
+        <div>
+          <h2>注意事項（必ず読んでください）</h2>
+          <p>知らなかったでは済まされない、Web公開のルールです</p>
+        </div>
+      </div>
+
+      <!-- ルール1 -->
+      <div class="rule">
+        <div class="rule-head">
+          <div class="rule-icon ng"><span class="material-icons-round">close</span></div>
+          <h3>他人のサイトをスクレイピング・コピーしない</h3>
+        </div>
+        <p>参考にするのは OK ですが、他人のサイトのコードや文章をそのままコピーしたり、プログラムで自動取得（スクレイピング）するのは<strong>著作権法違反</strong>や<strong>不正アクセス</strong>にあたる可能性があります。</p>
+        <div class="example">
+          <strong>NG：</strong>他サイトのHTMLをまるごとコピーして自分のサイトとして公開<br>
+          <strong>NG：</strong>スクレイピングツールで他サイトの画像やテキストを自動収集<br>
+          <span class="ok-text"><strong>OK：</strong>デザインの参考にして、自分でゼロから作る（Claude Codeに頼めばOK）</span>
+        </div>
+      </div>
+
+      <!-- ルール2 -->
+      <div class="rule">
+        <div class="rule-head">
+          <div class="rule-icon ng"><span class="material-icons-round">close</span></div>
+          <h3>著作権のある画像・フォントを無断使用しない</h3>
+        </div>
+        <p>Googleで見つけた画像を勝手に使うと著作権侵害になります。必ず<strong>著作権フリーの素材</strong>か、<strong>ライセンスを確認</strong>して使ってください。</p>
+        <div class="example">
+          <strong>NG：</strong>Google画像検索で見つけた写真をそのまま使う<br>
+          <strong>NG：</strong>他社のロゴやキャラクターを無断掲載<br>
+          <span class="ok-text"><strong>OK：</strong>Unsplash、Pexels、Pixabay 等のフリー素材サイトから取得した画像を使う</span><br>
+          <span class="ok-text"><strong>OK：</strong>自分で撮影した写真を使う</span>
+        </div>
+      </div>
+
+      <!-- ルール3 -->
+      <div class="rule">
+        <div class="rule-head">
+          <div class="rule-icon ng"><span class="material-icons-round">close</span></div>
+          <h3>個人情報を公開しない</h3>
+        </div>
+        <p>公開サイトに<strong>個人のメールアドレス、電話番号、住所</strong>を直接書くのは避けましょう。スパムや迷惑行為の原因になります。</p>
+        <div class="example">
+          <strong>NG：</strong>連絡先として個人の携帯番号や住所を掲載<br>
+          <span class="ok-text"><strong>OK：</strong>お問い合わせフォーム（Google Forms, Formspree 等）を使う</span><br>
+          <span class="ok-text"><strong>OK：</strong>SNSアカウントへのリンクを設置する</span>
+        </div>
+      </div>
+
+      <!-- ルール4 -->
+      <div class="rule">
+        <div class="rule-head">
+          <div class="rule-icon ng"><span class="material-icons-round">close</span></div>
+          <h3>APIキー・パスワードを公開しない</h3>
+        </div>
+        <p>GitHub の Public リポジトリは<strong>全世界に公開</strong>されます。API キー、パスワード、秘密情報をコードに書いて公開すると、悪用されて高額請求される恐れがあります。</p>
+        <div class="example">
+          <strong>NG：</strong>JavaScriptに API キーをハードコーディングして公開<br>
+          <strong>NG：</strong><code>.env</code> ファイルをそのままアップロード<br>
+          <span class="ok-text"><strong>OK：</strong>APIキーが必要な処理はサーバーサイド（別サービス）で行う</span>
+        </div>
+      </div>
+
+      <!-- ルール5 -->
+      <div class="rule">
+        <div class="rule-head">
+          <div class="rule-icon caution"><span class="material-icons-round">warning</span></div>
+          <h3>GitHub Pages の利用制限を知っておく</h3>
+        </div>
+        <p>GitHub Pages には以下の<strong>制限</strong>があります。通常のWebサイトなら問題ありませんが、知っておきましょう。</p>
+        <div class="example">
+          ・リポジトリサイズ：<strong>上限 1GB</strong>（推奨）<br>
+          ・公開サイトサイズ：<strong>上限 1GB</strong><br>
+          ・月間帯域：<strong>100GB</strong>（超大量アクセスでなければ問題なし）<br>
+          ・ビルド回数：<strong>1時間に10回まで</strong>
+        </div>
+      </div>
+
+      <!-- ルール6 -->
+      <div class="rule">
+        <div class="rule-head">
+          <div class="rule-icon caution"><span class="material-icons-round">warning</span></div>
+          <h3>虚偽の情報や違法コンテンツを公開しない</h3>
+        </div>
+        <p>当然ですが、詐欺的な内容、フィッシングサイト、違法なコンテンツは GitHub の利用規約違反であり、法律にも抵触します。アカウント停止や法的措置の対象になります。</p>
+      </div>
+
+      <!-- ルール7 -->
+      <div class="rule">
+        <div class="rule-head">
+          <div class="rule-icon caution"><span class="material-icons-round">warning</span></div>
+          <h3>公開前に必ず確認すること</h3>
+        </div>
+        <p>公開ボタンを押す前に、以下をチェックしましょう：</p>
+        <div class="example">
+          <span class="ok-text">&#9745;</span> テスト用のダミーデータ（名前・住所等）が残っていないか<br>
+          <span class="ok-text">&#9745;</span> 著作権のある画像を使っていないか<br>
+          <span class="ok-text">&#9745;</span> APIキーやパスワードがコードに含まれていないか<br>
+          <span class="ok-text">&#9745;</span> リンク切れがないか<br>
+          <span class="ok-text">&#9745;</span> スマホで正しく表示されるか<br>
+          <span class="ok-text">&#9745;</span> 誤字脱字がないか
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- 毎回のワークフロー -->
+    <!-- ============================================================ -->
+    <div class="wf" id="workflow">
+      <div class="wf-head">
+        <div class="wf-icon"><span class="material-icons-round">repeat</span></div>
+        <div class="wf-head-text">
+          <h2>ここからは毎回これだけ！</h2>
+          <p>上のGitHub設定は最初の1回だけ。2回目以降は、以下をClaude Codeにコピペするだけです。</p>
+        </div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="wf-step" data-num="1">
+        <div class="wf-step-title">サイトを作る・修正する</div>
+        <div class="wf-step-desc">VS Code で Claude Code を起動して、作りたいものを伝えます。</div>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">Claude Code に送る（例：新規作成）</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>〇〇のランディングページを作ってください。モダンでおしゃれなデザインにしてください。レスポンシブ対応もお願いします。HTMLファイル1つで完結するようにしてください。</code></div>
+        </div>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">Claude Code に送る（例：修正）</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>ヘッダーの色をもっと明るくして、ボタンをもっと目立つようにしてください</code></div>
+        </div>
+      </div>
+
+      <div class="wf-arrow"><span class="material-icons-round">arrow_downward</span></div>
+
+      <!-- Step 2 -->
+      <div class="wf-step" data-num="2">
+        <div class="wf-step-title">ブラウザで確認する</div>
+        <div class="wf-step-desc">作成されたファイルをブラウザで開いて、見た目を確認します。気に入らなければ Step 1 に戻って修正を依頼。</div>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">Claude Code に送る（修正依頼の例）</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>スマホで見たときにレイアウトが崩れています。修正してください</code></div>
+        </div>
+      </div>
+
+      <div class="wf-arrow"><span class="material-icons-round">arrow_downward</span></div>
+
+      <!-- Step 3 -->
+      <div class="wf-step" data-num="3">
+        <div class="wf-step-title">完成したら保存（コミット）する</div>
+        <div class="wf-step-desc">変更を保存して記録します。以下をそのままコピペ：</div>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">Claude Code に送る</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>変更をコミットしてください</code></div>
+        </div>
+      </div>
+
+      <div class="wf-arrow"><span class="material-icons-round">arrow_downward</span></div>
+
+      <!-- Step 4 -->
+      <div class="wf-step" data-num="4">
+        <div class="wf-step-title">GitHubに公開（プッシュ）する</div>
+        <div class="wf-step-desc">インターネットに反映します。以下をそのままコピペ：</div>
+        <div class="code">
+          <div class="code-top"><span class="code-lang">Claude Code に送る</span><button class="code-cp" onclick="cp(this)"><span class="material-icons-round">content_copy</span>コピー</button></div>
+          <div class="code-body"><code>GitHubにプッシュしてください</code></div>
+        </div>
+        <div class="callout ok" style="margin-top:var(--sp-3)"><span class="material-icons-round">check_circle</span>数分後にサイトが更新されます。自分のURLにアクセスして確認しましょう！</div>
+      </div>
+
+      <div class="wf-note">
+        <span class="material-icons-round" style="vertical-align:-4px;margin-right:4px">auto_awesome</span>
+        これだけです！　作る → 確認 → コミット → プッシュ の4ステップを繰り返すだけ。<br>
+        全部 Claude Code にコピペで伝えるだけなので、コマンドを覚える必要はありません。
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- FAQ -->
+    <!-- ============================================================ -->
+    <div class="faq-wrap" id="faq">
+      <div class="faq-head">
+        <h2>よくある質問</h2>
+      </div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>サイトを更新（修正）するには？</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">修正したファイルを再度リポジトリにアップロード（上書き）するだけです。数分で反映されます。</div></div></div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>サイトを非公開にしたい</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">Settings → Pages で Source を「None」に変更するか、リポジトリを「Private」に変更すれば非公開になります。</div></div></div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>複数のサイトを公開できる？</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">はい、リポジトリを複数作れば、それぞれ別のサイトとして公開できます。<code>ユーザー名.github.io/リポジトリ名1/</code>、<code>ユーザー名.github.io/リポジトリ名2/</code> のようになります。</div></div></div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>お問い合わせフォームは作れる？</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">GitHub Pages 単体ではフォーム処理はできませんが、<strong>Google Forms</strong>、<strong>Formspree</strong>、<strong>Netlify Forms</strong> などの外部サービスと連携すれば実現できます。Claude Code に「お問い合わせフォームを Formspree で作って」とお願いすればOKです。</div></div></div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>Google Analytics でアクセス解析できる？</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">はい、可能です。Google Analytics でトラッキングコードを取得し、HTMLの <code>&lt;head&gt;</code> タグ内に貼り付けてください。Claude Code に「Google Analytics を設置して」と伝えれば対応してくれます。</div></div></div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>独自ドメインは必須？</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">いいえ、任意です。<code>ユーザー名.github.io</code> のURLのままでも問題なく使えます。個人のポートフォリオや練習用なら不要です。ビジネス用途なら独自ドメインがおすすめです。</div></div></div>
+
+      <div class="faq"><button class="faq-q" onclick="tgl(this)"><span>GitHub Pages 以外の公開方法は？</span><span class="material-icons-round">expand_more</span></button><div class="faq-a"><div class="faq-a-inner">他にも以下の方法があります：<br>・<strong>Netlify</strong> — ドラッグ＆ドロップで公開可能、無料枠あり<br>・<strong>Vercel</strong> — 高速、Next.js と相性が良い、無料枠あり<br>・<strong>Firebase Hosting</strong> — Google 製、無料枠あり<br>初心者には GitHub Pages または Netlify がおすすめです。</div></div></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Completion -->
+<section class="done-section">
+  <div class="done-icon"><span class="material-icons-round">public</span></div>
+  <h2>これで準備は完了です！</h2>
+  <p>初期設定はこのページの内容だけ。あとは Claude Code に日本語で話しかけるだけで、サイトの作成も更新も公開もできます。</p>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
+    <a href="index.html#keywords" class="btn-primary"><span class="material-icons-round">content_copy</span>コピペキーワード集へ</a>
+    <a href="index.html" class="btn-primary" style="background:var(--c-text-3)"><span class="material-icons-round">home</span>トップに戻る</a>
+  </div>
+</section>
+
+<footer class="footer">&copy; 2026 Claude Code Guide</footer>
+
+<script>
+function cp(btn){
+  const c=btn.closest('.code').querySelector('code').textContent;
+  navigator.clipboard.writeText(c).then(()=>{
+    btn.classList.add('ok');btn.innerHTML='<span class="material-icons-round">check</span>OK！';
+    setTimeout(()=>{btn.classList.remove('ok');btn.innerHTML='<span class="material-icons-round">content_copy</span>コピー'},2000);
+  });
+}
+function tgl(b){b.parentElement.classList.toggle('open')}
+window.addEventListener('scroll',()=>{
+  const s=window.scrollY,d=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('pf').style.width=Math.min((s/d)*100,100)+'%';
+  document.getElementById('hd').classList.toggle('scrolled',s>20);
+});
+const steps=document.querySelectorAll('.step,.warn-card,.wf,.faq-wrap');
+const navItems=document.querySelectorAll('.side-nav-item');
+const sObs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)navItems.forEach(n=>n.classList.toggle('active',n.dataset.target===x.target.id))})},{rootMargin:'-80px 0px -60% 0px',threshold:0});
+steps.forEach(s=>sObs.observe(s));
+</script>
+</body>
+</html>

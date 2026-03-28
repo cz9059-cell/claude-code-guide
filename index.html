@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code でできること｜あなたのアイデアをカタチに</title>
+  <meta name="description" content="Claude Codeの機能と活用方法をわかりやすく紹介。プログラミング未経験でも、対話するだけでWebサイトやアプリが作れます。">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    /* ==================== CSS変数 ==================== */
+    :root {
+      --pink-100: #FFF5F7;
+      --pink-200: #FFE4EC;
+      --pink-300: #FFB8D0;
+      --pink-400: #F497B5;
+      --pink-500: #E8799A;
+      --pink-600: #D4567A;
+      --beige-100: #FDF9F3;
+      --beige-200: #F5EDE0;
+      --beige-300: #E8DCC8;
+      --green-100: #F0F7F0;
+      --green-200: #D4E8D0;
+      --green-300: #A8D4A0;
+      --green-400: #7AB870;
+      --green-500: #5A9E50;
+      --brown-600: #6B4F3A;
+      --brown-700: #4A3728;
+      --text-primary: #3A2E28;
+      --text-secondary: #6B5E55;
+      --text-light: #8A7E75;
+      --white: #FFFFFF;
+      --shadow-sm: 0 2px 8px rgba(106, 79, 58, 0.08);
+      --shadow-md: 0 4px 20px rgba(106, 79, 58, 0.12);
+      --shadow-lg: 0 8px 40px rgba(106, 79, 58, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --font-sans: 'Noto Sans JP', sans-serif;
+      --font-serif: 'Noto Serif JP', serif;
+    }
+
+    /* ==================== リセット・ベース ==================== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background: var(--beige-100);
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+
+    img { max-width: 100%; height: auto; }
+
+    a {
+      color: var(--pink-600);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    a:hover { color: var(--pink-500); }
+
+    /* ==================== スクロールプログレスバー ==================== */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--pink-400), var(--pink-600));
+      z-index: 10000;
+      transition: width 0.1s linear;
+    }
+
+    /* ==================== ナビゲーション ==================== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999;
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.4s ease;
+      background: transparent;
+    }
+
+    .nav.scrolled {
+      background: rgba(253, 249, 243, 0.95);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 40px;
+    }
+
+    .nav-logo {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--brown-700);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-logo .material-icons {
+      color: var(--pink-500);
+      font-size: 1.5rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--pink-600);
+    }
+
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+
+    .nav-hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--brown-700);
+      transition: all 0.3s;
+    }
+
+    /* ==================== 共通スタイル ==================== */
+    .section {
+      padding: 100px 20px;
+      position: relative;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--pink-600);
+      background: var(--pink-200);
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 16px;
+      letter-spacing: 0.05em;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--brown-700);
+      margin-bottom: 16px;
+      line-height: 1.4;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .section-desc {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      max-width: 640px;
+      line-height: 1.9;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-header .section-desc {
+      margin: 0 auto;
+    }
+
+    /* ==================== スクロールアニメーション ==================== */
+    .fi {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .fi.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .fi-delay-1 { transition-delay: 0.1s; }
+    .fi-delay-2 { transition-delay: 0.2s; }
+    .fi-delay-3 { transition-delay: 0.3s; }
+    .fi-delay-4 { transition-delay: 0.4s; }
+    .fi-delay-5 { transition-delay: 0.5s; }
+
+    /* ==================== ウェーブ区切り ==================== */
+    .wave-divider {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      line-height: 0;
+    }
+
+    .wave-divider svg {
+      display: block;
+      width: 100%;
+      height: 60px;
+    }
+
+    /* ==================== ヒーローセクション ==================== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      background: linear-gradient(170deg, var(--pink-100) 0%, var(--beige-100) 40%, var(--green-100) 100%);
+      overflow: hidden;
+      padding-top: 80px;
+    }
+
+    /* 桜の花びらアニメーション */
+    .sakura-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -40px;
+      width: 14px;
+      height: 14px;
+      background: var(--pink-300);
+      border-radius: 50% 0 50% 50%;
+      opacity: 0.6;
+      animation: fall linear infinite;
+    }
+
+    .petal::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--pink-200);
+      border-radius: 50% 0 50% 50%;
+      transform: rotate(90deg) translateX(3px);
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg) translateX(0);
+        opacity: 0;
+      }
+      10% { opacity: 0.7; }
+      90% { opacity: 0.5; }
+      100% {
+        transform: translateY(110vh) rotate(720deg) translateX(80px);
+        opacity: 0;
+      }
+    }
+
+    .petal:nth-child(1) { left: 5%; animation-duration: 10s; animation-delay: 0s; width: 12px; height: 12px; }
+    .petal:nth-child(2) { left: 15%; animation-duration: 13s; animation-delay: 2s; width: 10px; height: 10px; }
+    .petal:nth-child(3) { left: 25%; animation-duration: 11s; animation-delay: 4s; width: 16px; height: 16px; }
+    .petal:nth-child(4) { left: 35%; animation-duration: 14s; animation-delay: 1s; width: 11px; height: 11px; }
+    .petal:nth-child(5) { left: 45%; animation-duration: 9s; animation-delay: 3s; width: 14px; height: 14px; }
+    .petal:nth-child(6) { left: 55%; animation-duration: 12s; animation-delay: 5s; width: 13px; height: 13px; }
+    .petal:nth-child(7) { left: 65%; animation-duration: 15s; animation-delay: 0.5s; width: 10px; height: 10px; }
+    .petal:nth-child(8) { left: 75%; animation-duration: 10s; animation-delay: 3.5s; width: 15px; height: 15px; }
+    .petal:nth-child(9) { left: 85%; animation-duration: 13s; animation-delay: 1.5s; width: 12px; height: 12px; }
+    .petal:nth-child(10) { left: 92%; animation-duration: 11s; animation-delay: 4.5s; width: 11px; height: 11px; }
+    .petal:nth-child(11) { left: 10%; animation-duration: 14s; animation-delay: 6s; width: 9px; height: 9px; }
+    .petal:nth-child(12) { left: 40%; animation-duration: 12s; animation-delay: 7s; width: 13px; height: 13px; }
+    .petal:nth-child(13) { left: 70%; animation-duration: 10s; animation-delay: 2.5s; width: 14px; height: 14px; }
+    .petal:nth-child(14) { left: 50%; animation-duration: 16s; animation-delay: 5.5s; width: 10px; height: 10px; }
+    .petal:nth-child(15) { left: 20%; animation-duration: 11s; animation-delay: 8s; width: 12px; height: 12px; }
+
+    /* 装飾的な桜の花 */
+    .sakura-bloom {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      opacity: 0.08;
+    }
+
+    .sakura-bloom-1 {
+      top: 10%;
+      right: 8%;
+      animation: bloom-float 8s ease-in-out infinite;
+    }
+
+    .sakura-bloom-2 {
+      bottom: 15%;
+      left: 5%;
+      animation: bloom-float 10s ease-in-out infinite reverse;
+      width: 90px;
+      height: 90px;
+    }
+
+    @keyframes bloom-float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(15deg); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 700px;
+      padding: 0 20px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--white);
+      border: 1px solid var(--pink-200);
+      padding: 8px 20px;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      color: var(--pink-600);
+      font-weight: 500;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: 2.75rem;
+      font-weight: 700;
+      color: var(--brown-700);
+      line-height: 1.5;
+      margin-bottom: 24px;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .hero-title .accent {
+      background: linear-gradient(135deg, var(--pink-500), var(--pink-600));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      line-height: 2;
+      margin-bottom: 40px;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--pink-500), var(--pink-600));
+      color: var(--white);
+      padding: 16px 36px;
+      border-radius: 100px;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: all 0.3s;
+      box-shadow: 0 4px 16px rgba(212, 86, 122, 0.3);
+    }
+
+    .hero-cta:hover {
+      color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(212, 86, 122, 0.4);
+    }
+
+    /* ==================== Aboutセクション ==================== */
+    .about {
+      background: var(--white);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .about-visual {
+      position: relative;
+      background: var(--beige-200);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+      overflow: hidden;
+    }
+
+    /* === 自分の画像を使いたい場合 ===
+       1. index.html と同じフォルダに画像ファイルを置く
+       2. 下の .about-visual 内の HTML を以下に差し替え：
+          <img src="my-image.jpg" alt="説明テキスト" class="about-img">
+       3. .about-img のスタイルが自動で適用されます
+    */
+    .about-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    /* 画像の上にかける薄いオーバーレイ（吹き出しを読みやすくする） */
+    .about-visual::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.3) 100%);
+      z-index: 1;
+    }
+
+    /* チャット風ビジュアル（画像の上に重ねる） */
+    .about-scene {
+      position: relative;
+      width: 280px;
+      z-index: 2;
+    }
+
+    .about-chat {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .about-bubble {
+      padding: 12px 18px;
+      border-radius: 16px;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      max-width: 220px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      opacity: 0;
+      transform: translateY(16px) scale(0.95);
+    }
+
+    /* スクロールで見えたときにアニメ発火 */
+    .about-visual.animated .about-bubble {
+      animation: bubble-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .about-bubble.user {
+      background: rgba(255,255,255,0.95);
+      color: var(--text-primary);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+      backdrop-filter: blur(8px);
+    }
+
+    .about-bubble.ai {
+      background: linear-gradient(135deg, #7C3AED, #A78BFA);
+      color: var(--white);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .about-bubble.ai-file {
+      background: rgba(255,255,255,0.95);
+      border: 2px solid #A78BFA;
+      color: #5B21B6;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+    }
+
+    .about-bubble.ai-file .material-icons {
+      font-size: 20px;
+      color: #7C3AED;
+    }
+
+    @keyframes bubble-pop {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .about-visual.animated .about-bubble:nth-child(1) { animation-delay: 0.3s; }
+    .about-visual.animated .about-bubble:nth-child(2) { animation-delay: 1.0s; }
+    .about-visual.animated .about-bubble:nth-child(3) { animation-delay: 1.8s; }
+    .about-visual.animated .about-bubble:nth-child(4) { animation-delay: 2.5s; }
+
+    /* 背景装飾 */
+    .about-deco {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.15;
+    }
+
+    .about-deco-1 {
+      width: 200px;
+      height: 200px;
+      background: var(--pink-300);
+      top: -40px;
+      right: -40px;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .about-deco-2 {
+      width: 120px;
+      height: 120px;
+      background: #A78BFA;
+      bottom: -20px;
+      left: -20px;
+      animation: float 10s ease-in-out infinite reverse;
+    }
+
+    .about-deco-3 {
+      width: 80px;
+      height: 80px;
+      background: var(--green-300);
+      top: 50%;
+      left: 10%;
+      animation: float 6s ease-in-out infinite 1s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-16px); }
+    }
+
+    .about-text .section-title {
+      text-align: left;
+    }
+
+    .about-text .section-desc {
+      margin-bottom: 24px;
+    }
+
+    .about-highlights {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .about-highlights li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .about-highlights .material-icons {
+      font-size: 1.2rem;
+      color: var(--green-400);
+    }
+
+    /* ==================== できること一覧 ==================== */
+    .features {
+      background: var(--beige-100);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 36px 28px;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(0,0,0,0.04);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--pink-300), var(--green-300));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+
+    .feature-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .feature-icon .material-icons {
+      font-size: 28px;
+      color: var(--white);
+    }
+
+    .fi-pink { background: linear-gradient(135deg, var(--pink-400), var(--pink-500)); }
+    .fi-green { background: linear-gradient(135deg, var(--green-300), var(--green-500)); }
+    .fi-beige { background: linear-gradient(135deg, var(--beige-300), var(--brown-600)); }
+
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--brown-700);
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    /* ==================== 活用シーン ==================== */
+    .scenes {
+      background: var(--white);
+    }
+
+    .scenes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .scene-item {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 32px;
+      align-items: start;
+      background: var(--beige-100);
+      border-radius: var(--radius-md);
+      padding: 40px;
+      transition: all 0.3s;
+    }
+
+    .scene-item:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .scene-number {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+
+    .scene-content h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--brown-700);
+      margin-bottom: 8px;
+    }
+
+    .scene-content p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.9;
+      margin-bottom: 16px;
+    }
+
+    .scene-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scene-tag {
+      font-size: 0.8rem;
+      background: var(--white);
+      color: var(--pink-600);
+      padding: 4px 14px;
+      border-radius: 100px;
+      border: 1px solid var(--pink-200);
+    }
+
+    /* ==================== 使い方ステップ ==================== */
+    .steps {
+      background: linear-gradient(170deg, var(--pink-100), var(--beige-100));
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      position: relative;
+    }
+
+    .steps-grid::before {
+      content: '';
+      position: absolute;
+      top: 60px;
+      left: 15%;
+      right: 15%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--pink-300), var(--green-300));
+      z-index: 0;
+    }
+
+    .step-card {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-icon-wrap {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 24px;
+      background: var(--white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .step-icon-wrap .material-icons {
+      font-size: 44px;
+      background: linear-gradient(135deg, var(--pink-400), var(--green-400));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .step-num {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--pink-500), var(--pink-600));
+      color: var(--white);
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(212, 86, 122, 0.3);
+    }
+
+    .step-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--brown-700);
+      margin-bottom: 12px;
+    }
+
+    .step-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    /* ==================== FAQ ==================== */
+    .faq {
+      background: var(--white);
+    }
+
+    .faq-list {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .faq-item {
+      background: var(--beige-100);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .faq-question {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 28px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--brown-700);
+      text-align: left;
+      transition: background 0.3s;
+    }
+
+    .faq-question:hover {
+      background: var(--pink-100);
+    }
+
+    .faq-question .material-icons {
+      color: var(--pink-500);
+      font-size: 1.5rem;
+      transition: transform 0.3s;
+    }
+
+    .faq-item.open .faq-question .material-icons {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.4s ease;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 300px;
+    }
+
+    .faq-answer-inner {
+      padding: 0 28px 24px;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.9;
+    }
+
+    /* ==================== CTAセクション ==================== */
+    .cta-section {
+      background: linear-gradient(135deg, var(--pink-100) 0%, var(--green-100) 100%);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, var(--pink-200) 0%, transparent 70%);
+      opacity: 0.5;
+    }
+
+    .cta-section::after {
+      content: '';
+      position: absolute;
+      bottom: -30%;
+      left: -10%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, var(--green-200) 0%, transparent 70%);
+      opacity: 0.4;
+    }
+
+    .cta-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .cta-title {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--brown-700);
+      margin-bottom: 16px;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .cta-desc {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 40px;
+      line-height: 1.9;
+    }
+
+    .share-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 100px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.3s;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .share-btn-x {
+      background: #1a1a1a;
+      color: var(--white);
+    }
+
+    .share-btn-x:hover {
+      background: #333;
+      color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+
+    .share-btn-line {
+      background: #06C755;
+      color: var(--white);
+    }
+
+    .share-btn-line:hover {
+      background: #05b34c;
+      color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(6, 199, 85, 0.3);
+    }
+
+    .share-btn-copy {
+      background: var(--white);
+      color: var(--brown-700);
+      border: 1px solid var(--beige-300);
+    }
+
+    .share-btn-copy:hover {
+      background: var(--beige-100);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ==================== キーワード集 ==================== */
+    .kw-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 40px;
+    }
+
+    .kw-category {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--beige-200);
+      overflow: hidden;
+    }
+
+    .kw-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 24px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-sans);
+      transition: background 0.2s;
+    }
+
+    .kw-toggle:hover {
+      background: var(--beige-100);
+    }
+
+    .kw-toggle .kw-arrow {
+      margin-left: auto;
+      font-size: 20px;
+      color: var(--text-light);
+      transition: transform 0.3s;
+    }
+
+    .kw-category.open .kw-toggle .kw-arrow {
+      transform: rotate(180deg);
+    }
+
+    .kw-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+
+    .kw-category.open .kw-body {
+      max-height: 800px;
+    }
+
+    .kw-body-inner {
+      padding: 0 24px 24px;
+    }
+
+    .kw-cat-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .kw-cat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .kw-cat-icon.cat-start { background: linear-gradient(135deg, #7C3AED, #A78BFA); }
+    .kw-cat-icon.cat-create { background: linear-gradient(135deg, var(--pink-500), var(--pink-600)); }
+    .kw-cat-icon.cat-edit { background: linear-gradient(135deg, #3B82F6, #60A5FA); }
+    .kw-cat-icon.cat-publish { background: linear-gradient(135deg, var(--green-400), var(--green-500)); }
+    .kw-cat-icon.cat-fix { background: linear-gradient(135deg, #F59E0B, #FBBF24); }
+
+    .kw-cat-title {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--brown-700);
+    }
+
+    .kw-cat-desc {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .kw-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kw-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--beige-100);
+      border: 1px solid var(--beige-200);
+      border-radius: 10px;
+      padding: 10px 14px;
+      transition: all 0.2s;
+    }
+
+    .kw-item:hover {
+      border-color: var(--pink-300);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kw-text {
+      flex: 1;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .kw-desc-text {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .kw-copy-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--white);
+      border: 1px solid var(--beige-300);
+      border-radius: 6px;
+      padding: 5px 12px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      white-space: nowrap;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .kw-copy-btn:hover {
+      background: var(--pink-100);
+      border-color: var(--pink-300);
+      color: var(--pink-600);
+    }
+
+    .kw-copy-btn.copied {
+      background: var(--green-400);
+      border-color: var(--green-400);
+      color: var(--white);
+    }
+
+    .kw-copy-btn .material-icons {
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .kw-category {
+        padding: 24px 20px;
+      }
+    }
+
+    /* ==================== フッター ==================== */
+    .footer {
+      background: var(--brown-700);
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      padding: 40px 20px;
+      font-size: 0.85rem;
+    }
+
+    .footer-brand {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+
+    /* ==================== レスポンシブ ==================== */
+    @media (max-width: 768px) {
+      .nav {
+        padding: 12px 20px;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(253, 249, 243, 0.98);
+        backdrop-filter: blur(12px);
+        flex-direction: column;
+        padding: 20px;
+        gap: 16px;
+        box-shadow: var(--shadow-md);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-hamburger {
+        display: flex;
+      }
+
+      .hero-title {
+        font-size: 1.75rem;
+      }
+
+      .hero-subtitle {
+        font-size: 0.95rem;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .about-visual {
+        min-height: 280px;
+        padding: 32px 24px;
+      }
+
+      .about-scene {
+        width: 240px;
+      }
+
+      .about-bubble {
+        font-size: 0.8rem;
+        padding: 12px 16px;
+        max-width: 200px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .scene-item {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 28px;
+      }
+
+      .scene-number {
+        width: 60px;
+        height: 60px;
+        font-size: 1.2rem;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .steps-grid::before {
+        display: none;
+      }
+
+      .section {
+        padding: 60px 20px;
+      }
+
+      .section-title {
+        font-size: 1.5rem;
+      }
+
+      .cta-title {
+        font-size: 1.5rem;
+      }
+
+      .share-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .share-btn {
+        width: 100%;
+        max-width: 300px;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- スクロールプログレスバー -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- ナビゲーション -->
+  <nav class="nav" id="nav">
+    <div class="nav-logo">
+      <span class="material-icons">terminal</span>
+      Claude Code Guide
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#about">Claude Codeとは</a></li>
+      <li><a href="#features">できること</a></li>
+      <li><a href="#steps">はじめ方</a></li>
+      <li><a href="#keywords">キーワード集</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <button class="nav-hamburger" id="hamburger" aria-label="メニューを開く">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ==================== ヒーロー ==================== -->
+  <section class="hero">
+    <div class="sakura-container">
+      <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+      <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+      <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+      <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+      <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+    </div>
+    <!-- 装飾用の桜の花 -->
+    <svg class="sakura-bloom sakura-bloom-1" viewBox="0 0 120 120" fill="none">
+      <path d="M60 10 Q75 35 60 60 Q45 35 60 10Z" fill="#F497B5"/>
+      <path d="M60 10 Q75 35 60 60 Q45 35 60 10Z" fill="#F497B5" transform="rotate(72 60 60)"/>
+      <path d="M60 10 Q75 35 60 60 Q45 35 60 10Z" fill="#F497B5" transform="rotate(144 60 60)"/>
+      <path d="M60 10 Q75 35 60 60 Q45 35 60 10Z" fill="#F497B5" transform="rotate(216 60 60)"/>
+      <path d="M60 10 Q75 35 60 60 Q45 35 60 10Z" fill="#F497B5" transform="rotate(288 60 60)"/>
+      <circle cx="60" cy="60" r="8" fill="#FFE4EC"/>
+    </svg>
+    <svg class="sakura-bloom sakura-bloom-2" viewBox="0 0 120 120" fill="none">
+      <path d="M60 10 Q75 35 60 60 Q45 35 60 10Z" fill="#FFB8D0"/>
+      <path d="M60 10 Q75 35 60 60 Q45 35 60 10Z" fill="#FFB8D0" transform="rotate(72 60 60)"/>
+      <path d="M60 10 Q75 35 60 60 Q45 35 60 10Z" fill="#FFB8D0" transform="rotate(144 60 60)"/>
+      <path d="M60 10 Q75 35 60 60 Q45 35 60 10Z" fill="#FFB8D0" transform="rotate(216 60 60)"/>
+      <path d="M60 10 Q75 35 60 60 Q45 35 60 10Z" fill="#FFB8D0" transform="rotate(288 60 60)"/>
+      <circle cx="60" cy="60" r="8" fill="#FFE4EC"/>
+    </svg>
+
+    <div class="hero-content">
+      <div class="hero-badge fi">
+        <span class="material-icons" style="font-size:1rem;">auto_awesome</span>
+        AI時代の新しいモノづくり
+      </div>
+      <h1 class="hero-title fi fi-delay-1">コードが書けなくても、<br><span class="accent">アイデアをカタチ</span>にできる時代。</h1>
+      <p class="hero-subtitle fi fi-delay-2">Claude Codeは、対話するだけでWebサイトやアプリを作れるAIツールです。プログラミングの知識がなくても、あなたの「作りたい」を実現します。</p>
+      <a href="#about" class="hero-cta fi fi-delay-3">
+        <span class="material-icons">arrow_downward</span>
+        くわしく見る
+      </a>
+    </div>
+  </section>
+
+  <!-- ウェーブ区切り -->
+  <div class="wave-divider">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+      <path d="M0,40 C360,80 720,0 1440,40 L1440,60 L0,60Z" fill="#FFFFFF"/>
+    </svg>
+  </div>
+
+  <!-- ==================== Claude Codeとは ==================== -->
+  <section class="section about" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-visual fi">
+          <img src="my-image.jpg" alt="カフェでClaude Codeを使ってWebサイトを作成している様子" class="about-img">
+
+          <!-- 写真の上に重なるチャット吹き出し -->
+          <div class="about-scene">
+            <div class="about-chat">
+              <div class="about-bubble user">カフェの紹介サイトを<br>おしゃれに作って！</div>
+              <div class="about-bubble ai">了解しました！ナチュラルな<br>カフェ風デザインで作りますね</div>
+              <div class="about-bubble ai-file">
+                <span class="material-icons">description</span>
+                <div>index.html<br><span style="font-weight:400;font-size:0.75rem;opacity:0.8;">作成しました</span></div>
+              </div>
+              <div class="about-bubble user">完璧！ありがとう！</div>
+            </div>
+          </div>
+        </div>
+        <div class="about-text">
+          <span class="section-label fi"><span class="material-icons" style="font-size:1rem;">info</span>Claude Codeとは</span>
+          <h2 class="section-title fi fi-delay-1">あなたの"作りたい"に寄り添う、<br>AIパートナー</h2>
+          <p class="section-desc fi fi-delay-2">Claude Codeは、Anthropic社が提供するAIコーディングツールです。ターミナル（黒い画面）から日本語で指示するだけで、Webサイトの作成、コードの修正、ファイル操作など、さまざまな開発作業を代行してくれます。</p>
+          <ul class="about-highlights fi fi-delay-3">
+            <li><span class="material-icons">check_circle</span>日本語で指示するだけでコードを生成</li>
+            <li><span class="material-icons">check_circle</span>ファイルの作成・編集・管理も自動</li>
+            <li><span class="material-icons">check_circle</span>エラーの修正も会話で解決</li>
+            <li><span class="material-icons">check_circle</span>プロ品質のWebサイトが作れる</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ウェーブ区切り -->
+  <div class="wave-divider">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+      <path d="M0,20 C480,60 960,0 1440,30 L1440,60 L0,60Z" fill="#FDF9F3"/>
+    </svg>
+  </div>
+
+  <!-- ==================== できること一覧 ==================== -->
+  <section class="section features" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label fi"><span class="material-icons" style="font-size:1rem;">auto_awesome</span>できること</span>
+        <h2 class="section-title fi fi-delay-1">Claude Codeの6つのチカラ</h2>
+        <p class="section-desc fi fi-delay-2">プログラミング未経験でも、これだけのことが対話だけで実現できます。</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card fi">
+          <div class="feature-icon fi-pink">
+            <span class="material-icons">web</span>
+          </div>
+          <h3>Webサイト / LP制作</h3>
+          <p>「こんなサイトを作りたい」と伝えるだけで、レスポンシブ対応のモダンなWebサイトやランディングページを生成します。</p>
+        </div>
+        <div class="feature-card fi fi-delay-1">
+          <div class="feature-icon fi-green">
+            <span class="material-icons">bug_report</span>
+          </div>
+          <h3>バグ修正 / エラー解決</h3>
+          <p>エラーメッセージを貼り付けるだけで、原因を特定し、コードを修正。デバッグの時間を大幅に短縮します。</p>
+        </div>
+        <div class="feature-card fi fi-delay-2">
+          <div class="feature-icon fi-beige">
+            <span class="material-icons">edit_note</span>
+          </div>
+          <h3>コードの編集 / リファクタリング</h3>
+          <p>既存のコードを読み取り、指示に応じて修正・改善。デザイン変更や機能追加も対話で完了します。</p>
+        </div>
+        <div class="feature-card fi fi-delay-3">
+          <div class="feature-icon fi-pink">
+            <span class="material-icons">folder_open</span>
+          </div>
+          <h3>ファイル操作 / プロジェクト管理</h3>
+          <p>ファイルの作成、移動、削除、リネームなど、プロジェクト全体の構成管理をコマンドなしで行えます。</p>
+        </div>
+        <div class="feature-card fi fi-delay-4">
+          <div class="feature-icon fi-green">
+            <span class="material-icons">integration_instructions</span>
+          </div>
+          <h3>Git / GitHub連携</h3>
+          <p>コミット、プルリクエストの作成、ブランチ操作など、バージョン管理の操作も会話で指示できます。</p>
+        </div>
+        <div class="feature-card fi fi-delay-5">
+          <div class="feature-icon fi-beige">
+            <span class="material-icons">psychology</span>
+          </div>
+          <h3>コード理解 / 学習サポート</h3>
+          <p>「このコードは何をしている？」と聞くだけで、わかりやすく解説。コードリーディングの学習にも最適です。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ウェーブ区切り -->
+  <div class="wave-divider">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+      <path d="M0,40 C360,0 1080,60 1440,20 L1440,60 L0,60Z" fill="#FFFFFF"/>
+    </svg>
+  </div>
+
+  <!-- ==================== 活用シーン ==================== -->
+  <section class="section scenes" id="scenes">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label fi"><span class="material-icons" style="font-size:1rem;">lightbulb</span>活用シーン</span>
+        <h2 class="section-title fi fi-delay-1">こんなシーンで使えます</h2>
+        <p class="section-desc fi fi-delay-2">プログラミング未経験の方でも、日常の「作りたい」「直したい」「知りたい」をClaude Codeが解決します。</p>
+      </div>
+      <div class="scenes-list">
+        <div class="scene-item fi">
+          <div class="scene-number">01</div>
+          <div class="scene-content">
+            <h3>自分のサービスのWebサイトを作りたい</h3>
+            <p>「ヨガ教室の紹介サイトを、ナチュラルな雰囲気で作って」のように伝えるだけ。ヒアリングに答えていくだけで、プロ品質のサイトが完成します。コーディング知識は一切不要です。</p>
+            <div class="scene-tags">
+              <span class="scene-tag">LP制作</span>
+              <span class="scene-tag">ポートフォリオ</span>
+              <span class="scene-tag">サービス紹介</span>
+            </div>
+          </div>
+        </div>
+        <div class="scene-item fi fi-delay-1">
+          <div class="scene-number">02</div>
+          <div class="scene-content">
+            <h3>既存サイトのデザインを修正したい</h3>
+            <p>「ヘッダーの色を変えたい」「ボタンをもっと目立たせたい」など、修正内容を日本語で伝えるだけ。該当箇所を自動で見つけて、適切に修正してくれます。</p>
+            <div class="scene-tags">
+              <span class="scene-tag">デザイン修正</span>
+              <span class="scene-tag">レイアウト変更</span>
+              <span class="scene-tag">スタイル調整</span>
+            </div>
+          </div>
+        </div>
+        <div class="scene-item fi fi-delay-2">
+          <div class="scene-number">03</div>
+          <div class="scene-content">
+            <h3>エラーを解決したい / コードを理解したい</h3>
+            <p>画面に出たエラーメッセージを貼り付ければ、原因と解決策を教えてくれます。「このファイルは何をしている？」と聞けば、コードの意味も丁寧に解説してくれます。</p>
+            <div class="scene-tags">
+              <span class="scene-tag">デバッグ</span>
+              <span class="scene-tag">コード解説</span>
+              <span class="scene-tag">学習支援</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ウェーブ区切り -->
+  <div class="wave-divider">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+      <path d="M0,30 C360,60 1080,0 1440,40 L1440,60 L0,60Z" fill="var(--pink-100)"/>
+    </svg>
+  </div>
+
+  <!-- ==================== 使い方ステップ ==================== -->
+  <section class="section steps" id="steps">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label fi"><span class="material-icons" style="font-size:1rem;">rocket_launch</span>はじめ方</span>
+        <h2 class="section-title fi fi-delay-1">3ステップで始められます</h2>
+        <p class="section-desc fi fi-delay-2">難しい設定は不要。すぐに使い始めることができます。</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card fi">
+          <div class="step-icon-wrap">
+            <span class="material-icons">download</span>
+            <span class="step-num">1</span>
+          </div>
+          <h3>インストール</h3>
+          <p>ターミナルでコマンドを1行入力するだけ。Node.jsがあればすぐにインストールできます。</p>
+        </div>
+        <div class="step-card fi fi-delay-2">
+          <div class="step-icon-wrap">
+            <span class="material-icons">chat</span>
+            <span class="step-num">2</span>
+          </div>
+          <h3>日本語で指示する</h3>
+          <p>「こんなWebサイトを作って」と日本語で入力。Claude Codeが質問しながら作業を進めます。</p>
+        </div>
+        <div class="step-card fi fi-delay-4">
+          <div class="step-icon-wrap">
+            <span class="material-icons">celebration</span>
+            <span class="step-num">3</span>
+          </div>
+          <h3>完成!</h3>
+          <p>ファイルが自動で生成され、ブラウザで確認できます。修正も会話で伝えるだけでOK。</p>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:48px;" class="fi fi-delay-5">
+        <a href="setup.html" class="hero-cta" style="font-weight:700;">
+          <span class="material-icons">menu_book</span>
+          セットアップガイドを見る
+        </a>
+        <p style="margin-top:16px; font-size:0.9rem; color:var(--text-light);">Windows・Mac対応。コピペだけで完了する完全ガイドです。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== キーワード集 ==================== -->
+  <section class="section" id="keywords" style="background: var(--white);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label fi"><span class="material-icons" style="font-size:1rem;">content_copy</span>コピペで使える</span>
+        <h2 class="section-title fi fi-delay-1">プロ級の成果を出す<br>Claude Code 指示テンプレート</h2>
+        <p class="section-desc fi fi-delay-2">コピーボタンを押して、Claude Code にそのまま貼り付けるだけ。<br>伝え方ひとつでクオリティが劇的に変わります。</p>
+      </div>
+
+      <!-- ガイドページへの導線 -->
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:40px 0 32px" class="fi">
+        <a href="setup.html" class="hero-cta" style="font-weight:700;font-size:.9rem;padding:14px 28px;">
+          <span class="material-icons">menu_book</span>セットアップガイド
+        </a>
+        <a href="publish.html" class="hero-cta" style="font-weight:700;font-size:.9rem;padding:14px 28px;background:linear-gradient(135deg, var(--green-400), var(--green-500));">
+          <span class="material-icons">public</span>サイトの公開方法
+        </a>
+      </div>
+
+      <div class="kw-grid">
+
+        <!-- カテゴリ：最初のおまじない（デフォルトOPEN） -->
+        <div class="kw-category open fi">
+          <button class="kw-toggle" onclick="toggleKw(this)">
+            <div class="kw-cat-icon cat-start"><span class="material-icons">settings</span></div>
+            <div>
+              <div class="kw-cat-title">最初のおまじない</div>
+              <div class="kw-cat-desc">新しいプロジェクトを始めるとき、最初にこれを送る</div>
+            </div>
+            <span class="material-icons kw-arrow">expand_more</span>
+          </button>
+          <div class="kw-body"><div class="kw-body-inner">
+            <ul class="kw-list">
+              <li class="kw-item"><div class="kw-text">日本語で会話して。コメントも日本語で<span class="kw-desc-text">これを最初に送るだけで全部日本語になる</span></div><button class="kw-copy-btn" onclick="copyKw(this,'日本語で会話してください。コード内のコメントも日本語で書いてください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">HTML1ファイルで完結して。外部CSSやJSは使わないで<span class="kw-desc-text">ファイル1つで管理が超ラク。初心者に必須</span></div><button class="kw-copy-btn" onclick="copyKw(this,'HTMLファイル1つで完結するように作ってください。外部CSSやJSファイルは使わず、すべてHTML内に記述してください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">プロのWebデザイナーが納品するレベルで作って<span class="kw-desc-text">このひと言でクオリティが劇的に上がる魔法のワード</span></div><button class="kw-copy-btn" onclick="copyKw(this,'プロのWebデザイナーがクライアントに納品するレベルのクオリティで作ってください。余白・フォント・配色にこだわり、モダンで洗練されたデザインにしてください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+            </ul>
+          </div></div>
+        </div>
+
+        <!-- カテゴリ：デザインの世界観を伝える -->
+        <div class="kw-category fi">
+          <button class="kw-toggle" onclick="toggleKw(this)">
+            <div class="kw-cat-icon cat-create"><span class="material-icons">auto_awesome</span></div>
+            <div>
+              <div class="kw-cat-title">デザインの世界観を伝える</div>
+              <div class="kw-cat-desc">色・雰囲気・テイストの指示ワード集</div>
+            </div>
+            <span class="material-icons kw-arrow">expand_more</span>
+          </button>
+          <div class="kw-body"><div class="kw-body-inner">
+            <ul class="kw-list">
+              <li class="kw-item"><div class="kw-text">くすみピンクと白で、大人かわいい雰囲気にして<span class="kw-desc-text">女性向けサロン・コスメ・ブライダル系に</span></div><button class="kw-copy-btn" onclick="copyKw(this,'くすみピンク（#D4A5A5）とオフホワイトをベースに、大人かわいい上品な雰囲気にしてください。丸みのあるフォントで柔らかい印象にしてください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">ダークモードでスタイリッシュにして<span class="kw-desc-text">IT・テック・クリエイター系に</span></div><button class="kw-copy-btn" onclick="copyKw(this,'ダークモード（背景#0F172A、テキスト白系）でスタイリッシュなデザインにしてください。アクセントカラーはネオンパープルかブルーで。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">ナチュラルで温かみのある、カフェっぽい雰囲気<span class="kw-desc-text">カフェ・オーガニック・ハンドメイド系に</span></div><button class="kw-copy-btn" onclick="copyKw(this,'ベージュとアースカラーをベースに、ナチュラルで温かみのあるカフェ風のデザインにしてください。手書き風のアクセントも入れてください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">Apple公式サイトのようなミニマルで洗練されたデザイン<span class="kw-desc-text">高級感・ブランド感を出したいときに</span></div><button class="kw-copy-btn" onclick="copyKw(this,'Apple公式サイトのようなミニマルで洗練されたデザインにしてください。余白を贅沢に取り、フォントはサンセリフ体で、色数は3色以内に抑えてください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">信頼感のある企業サイト風に。ネイビー＋白で<span class="kw-desc-text">士業・コンサル・BtoB系に</span></div><button class="kw-copy-btn" onclick="copyKw(this,'ネイビー（#1E3A5F）と白をベースに、信頼感と誠実さが伝わる企業サイト風のデザインにしてください。角丸は控えめ、フォントはゴシック体で。')"><span class="material-icons">content_copy</span>コピー</button></li>
+            </ul>
+          </div></div>
+        </div>
+
+        <!-- カテゴリ：サイト制作の指示 -->
+        <div class="kw-category fi">
+          <button class="kw-toggle" onclick="toggleKw(this)">
+            <div class="kw-cat-icon cat-create"><span class="material-icons">web</span></div>
+            <div>
+              <div class="kw-cat-title">サイト・LP を作る</div>
+              <div class="kw-cat-desc">具体的なサイト制作の指示テンプレート</div>
+            </div>
+            <span class="material-icons kw-arrow">expand_more</span>
+          </button>
+          <div class="kw-body"><div class="kw-body-inner">
+            <ul class="kw-list">
+              <li class="kw-item"><div class="kw-text">〇〇教室の集客LPを作って。ヒーロー、特徴、料金、講師紹介、お客様の声、CTAを入れて<span class="kw-desc-text">〇〇にサービス名を入れる。セクション指定するとプロっぽくなる</span></div><button class="kw-copy-btn" onclick="copyKw(this,'〇〇教室の集客ランディングページを作ってください。以下のセクションを含めてください：ファーストビュー（キャッチコピー＋CTA）、3つの特徴、料金プラン、講師紹介、お客様の声（3件）、よくある質問（5件）、お申し込みCTA。モダンで信頼感のあるデザインで、レスポンシブ対応もお願いします。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">ポートフォリオサイト。自己紹介、スキルバー、実績ギャラリー付きで<span class="kw-desc-text">フリーランス・クリエイター向け</span></div><button class="kw-copy-btn" onclick="copyKw(this,'ポートフォリオサイトを作ってください。以下を含めてください：ヒーローセクション（名前＋肩書き）、自己紹介、スキルバー（HTML/CSS/デザイン等をバーで可視化）、実績ギャラリー（カード型で6件分）、お問い合わせセクション。おしゃれでモダンなデザインでお願いします。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">イベント告知ページ。日時・場所・タイムテーブル・申込ボタン付き<span class="kw-desc-text">セミナー・勉強会・発表会に</span></div><button class="kw-copy-btn" onclick="copyKw(this,'イベント告知ページを作ってください。イベント名、日時、会場（Googleマップ埋め込み）、タイムテーブル、登壇者紹介、参加費、申し込みボタン（外部リンク）を含めてください。ワクワク感のあるデザインでお願いします。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">お問い合わせフォームを Formspree で設置して<span class="kw-desc-text">無料でフォーム送信を実現する方法</span></div><button class="kw-copy-btn" onclick="copyKw(this,'Formspreeを使ったお問い合わせフォームを追加してください。名前、メールアドレス、お問い合わせ内容の入力欄と送信ボタンをお願いします。バリデーションと送信完了メッセージもつけてください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+            </ul>
+          </div></div>
+        </div>
+
+        <!-- カテゴリ：デザイン修正のプロワード -->
+        <div class="kw-category fi">
+          <button class="kw-toggle" onclick="toggleKw(this)">
+            <div class="kw-cat-icon cat-edit"><span class="material-icons">palette</span></div>
+            <div>
+              <div class="kw-cat-title">デザインをブラッシュアップ</div>
+              <div class="kw-cat-desc">「なんか微妙…」を「いい感じ！」に変えるワード</div>
+            </div>
+            <span class="material-icons kw-arrow">expand_more</span>
+          </button>
+          <div class="kw-body"><div class="kw-body-inner">
+            <ul class="kw-list">
+              <li class="kw-item"><div class="kw-text">余白をもっと贅沢に取って。要素同士が近すぎて窮屈に見える<span class="kw-desc-text">プロと素人の差は「余白」で決まる</span></div><button class="kw-copy-btn" onclick="copyKw(this,'各セクション間の余白をもっと贅沢に取ってください。要素同士が近すぎて窮屈に見えます。高級感のあるゆとりのあるレイアウトにしてください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">フォントサイズにメリハリをつけて。見出しをもっと大きく、本文は読みやすいサイズで<span class="kw-desc-text">視覚的なヒエラルキーが生まれる</span></div><button class="kw-copy-btn" onclick="copyKw(this,'フォントサイズにもっとメリハリをつけてください。見出しは大胆に大きく、本文は16px以上で読みやすく、行間は1.8以上にしてください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">ホバーエフェクトとスクロールアニメーションを追加して<span class="kw-desc-text">動きがあると一気にプロっぽくなる</span></div><button class="kw-copy-btn" onclick="copyKw(this,'ボタンやカードにホバーエフェクト（浮き上がり＋影の変化）を追加してください。また、スクロール時にセクションがふわっとフェードインするアニメーションも追加してください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">色数を3色以内に絞って。統一感が足りない<span class="kw-desc-text">色が多い＝素人っぽい。絞るとプロになる</span></div><button class="kw-copy-btn" onclick="copyKw(this,'使用する色をメインカラー・アクセントカラー・背景色の3色以内に整理してください。統一感を出して、プロフェッショナルな印象にしてください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">ボタンのデザインをもっと押したくなる感じに<span class="kw-desc-text">CTAの改善＝成果に直結する</span></div><button class="kw-copy-btn" onclick="copyKw(this,'CTAボタンをもっと目立つデザインにしてください。サイズを大きく、角丸をつけて、背景にグラデーションを使い、ホバー時に少し浮き上がるエフェクトをつけてください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+            </ul>
+          </div></div>
+        </div>
+
+        <!-- カテゴリ：公開 -->
+        <div class="kw-category fi">
+          <button class="kw-toggle" onclick="toggleKw(this)">
+            <div class="kw-cat-icon cat-publish"><span class="material-icons">cloud_upload</span></div>
+            <div>
+              <div class="kw-cat-title">保存・公開する</div>
+              <div class="kw-cat-desc">作ったサイトをGitHubに保存・公開するとき</div>
+            </div>
+            <span class="material-icons kw-arrow">expand_more</span>
+          </button>
+          <div class="kw-body"><div class="kw-body-inner">
+            <ul class="kw-list">
+              <li class="kw-item"><div class="kw-text">Gitリポジトリを初期化して<span class="kw-desc-text">初回のみ。プロジェクトの管理を開始</span></div><button class="kw-copy-btn" onclick="copyKw(this,'このプロジェクトでGitリポジトリを初期化してください')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">変更をコミットして<span class="kw-desc-text">変更を「保存」する。こまめにやるのがコツ</span></div><button class="kw-copy-btn" onclick="copyKw(this,'現在の変更をコミットしてください')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">GitHubにプッシュして<span class="kw-desc-text">保存した変更をインターネットに反映</span></div><button class="kw-copy-btn" onclick="copyKw(this,'GitHubにプッシュしてください')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">GitHub Pagesで公開できるように全部設定して<span class="kw-desc-text">初回のみ。まとめてお任せできる</span></div><button class="kw-copy-btn" onclick="copyKw(this,'このサイトをGitHub Pagesで公開できるように設定してください。リポジトリの作成からPages有効化まで全部お願いします。')"><span class="material-icons">content_copy</span>コピー</button></li>
+            </ul>
+          </div></div>
+        </div>
+
+        <!-- カテゴリ：トラブル＆便利ワード -->
+        <div class="kw-category fi">
+          <button class="kw-toggle" onclick="toggleKw(this)">
+            <div class="kw-cat-icon cat-fix"><span class="material-icons">build</span></div>
+            <div>
+              <div class="kw-cat-title">困ったとき＆便利ワード</div>
+              <div class="kw-cat-desc">トラブル対応と、知ってると差がつくワード</div>
+            </div>
+            <span class="material-icons kw-arrow">expand_more</span>
+          </button>
+          <div class="kw-body"><div class="kw-body-inner">
+            <ul class="kw-list">
+              <li class="kw-item"><div class="kw-text">このエラーを直して（エラーメッセージをそのまま貼る）<span class="kw-desc-text">エラー文をコピペするだけで原因を特定＆修正してくれる</span></div><button class="kw-copy-btn" onclick="copyKw(this,'以下のエラーが出ています。原因と解決方法を教えて、修正してください：\n\n（ここにエラーメッセージを貼り付け）')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">スマホで見たとき表示が崩れてる。修正して<span class="kw-desc-text">レスポンシブ崩れの修正</span></div><button class="kw-copy-btn" onclick="copyKw(this,'スマホ（横幅375px）で見たときにレイアウトが崩れています。修正してください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">直前の変更を元に戻して<span class="kw-desc-text">「やっぱり前の方がよかった」ときに</span></div><button class="kw-copy-btn" onclick="copyKw(this,'直前の変更を元に戻してください')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">ページの表示速度を改善して<span class="kw-desc-text">画像圧縮やCSS最適化をしてくれる</span></div><button class="kw-copy-btn" onclick="copyKw(this,'ページの表示速度を改善してください。画像の最適化、CSSの軽量化、不要なコードの削除をお願いします。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">SEO対策の基本設定をして<span class="kw-desc-text">検索で見つけてもらうための設定</span></div><button class="kw-copy-btn" onclick="copyKw(this,'SEO対策の基本設定をしてください。title、meta description、OGPタグ、構造化データを追加してください。')"><span class="material-icons">content_copy</span>コピー</button></li>
+              <li class="kw-item"><div class="kw-text">Google Analyticsを設置して<span class="kw-desc-text">アクセス数を計測できるようにする</span></div><button class="kw-copy-btn" onclick="copyKw(this,'Google Analytics（GA4）のトラッキングコードを設置してください。測定IDは「G-XXXXXXXXXX」です。')"><span class="material-icons">content_copy</span>コピー</button></li>
+            </ul>
+          </div></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ウェーブ区切り -->
+  <div class="wave-divider">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+      <path d="M0,20 C480,60 960,0 1440,40 L1440,60 L0,60Z" fill="#FFFFFF"/>
+    </svg>
+  </div>
+
+  <!-- ==================== FAQ ==================== -->
+  <section class="section faq" id="faq">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label fi"><span class="material-icons" style="font-size:1rem;">help</span>FAQ</span>
+        <h2 class="section-title fi fi-delay-1">よくある質問</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item fi">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            プログラミング未経験でも使えますか？
+            <span class="material-icons">expand_more</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">はい、まったく問題ありません。Claude Codeは日本語で指示するだけで動作します。コードの知識がなくても、やりたいことを伝えるだけでWebサイトの作成やコードの修正ができます。</div>
+          </div>
+        </div>
+        <div class="faq-item fi fi-delay-1">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            料金はかかりますか？
+            <span class="material-icons">expand_more</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">Claude Codeの利用にはAnthropicのAPIキーまたはClaude Pro/Maxプランへの加入が必要です。APIの場合は使用量に応じた従量課金、Proプランの場合は月額定額で利用できます。</div>
+          </div>
+        </div>
+        <div class="faq-item fi fi-delay-2">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            どんなパソコンで使えますか？
+            <span class="material-icons">expand_more</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">Windows、Mac、Linuxのいずれでも利用できます。Node.js（バージョン18以上）がインストールされている環境であれば、OSを問わず動作します。</div>
+          </div>
+        </div>
+        <div class="faq-item fi fi-delay-3">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            作れるのはWebサイトだけですか？
+            <span class="material-icons">expand_more</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">いいえ、Webサイトだけでなく、Pythonスクリプト、データ分析、自動化ツール、APIの構築など、幅広い開発作業に対応しています。基本的にコードで実現できることであれば、Claude Codeで対応可能です。</div>
+          </div>
+        </div>
+        <div class="faq-item fi fi-delay-4">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            ChatGPTとの違いは何ですか？
+            <span class="material-icons">expand_more</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">ChatGPTはチャット画面でコードを「提案」しますが、Claude Codeは実際にあなたのパソコン上でファイルを作成・編集します。つまり、コードをコピペする必要がなく、指示するだけで実際の成果物が出来上がります。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ウェーブ区切り -->
+  <div class="wave-divider">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+      <path d="M0,40 C360,0 1080,60 1440,20 L1440,60 L0,60Z" fill="var(--pink-100)"/>
+    </svg>
+  </div>
+
+  <!-- ==================== CTAセクション ==================== -->
+  <section class="section cta-section">
+    <div class="container cta-content">
+      <span class="section-label fi"><span class="material-icons" style="font-size:1rem;">share</span>シェア</span>
+      <h2 class="cta-title fi fi-delay-1">この情報が役に立ったら、<br>ぜひシェアしてください</h2>
+      <p class="cta-desc fi fi-delay-2">Claude Codeの魅力を、あなたの周りの人にも届けましょう。</p>
+      <div class="share-buttons fi fi-delay-3">
+        <a class="share-btn share-btn-x" href="https://twitter.com/intent/tweet?text=Claude%20Code%E3%81%A7%E3%81%A7%E3%81%8D%E3%82%8B%E3%81%93%E3%81%A8%E3%81%BE%E3%81%A8%E3%82%81%EF%BC%81%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E6%9C%AA%E7%B5%8C%E9%A8%93%E3%81%A7%E3%82%82Web%E3%82%B5%E3%82%A4%E3%83%88%E3%81%8C%E4%BD%9C%E3%82%8C%E3%82%8B%E6%99%82%E4%BB%A3%E3%81%AB%E3%81%AA%E3%82%8A%E3%81%BE%E3%81%97%E3%81%9F%E3%80%82" target="_blank" rel="noopener">
+          <span class="material-icons">open_in_new</span>
+          Xでシェア
+        </a>
+        <a class="share-btn share-btn-line" href="https://social-plugins.line.me/lineit/share?url=" target="_blank" rel="noopener">
+          <span class="material-icons">send</span>
+          LINEでシェア
+        </a>
+        <button class="share-btn share-btn-copy" onclick="copyUrl()">
+          <span class="material-icons">content_copy</span>
+          URLをコピー
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== フッター ==================== -->
+  <footer class="footer">
+    <div class="footer-brand">Claude Code Guide</div>
+    <p>&copy; 2026 All rights reserved.</p>
+  </footer>
+
+  <!-- ==================== JavaScript ==================== -->
+  <script>
+    // スクロールプログレスバー
+    window.addEventListener('scroll', () => {
+      const scrollTop = document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = (scrollTop / scrollHeight) * 100;
+      document.getElementById('progressBar').style.width = progress + '%';
+    });
+
+    // ナビゲーション スクロール時の背景変化
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    });
+
+    // ハンバーガーメニュー
+    const hamburger = document.getElementById('hamburger');
+    const navLinks = document.getElementById('navLinks');
+    hamburger.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+    });
+
+    // ナビリンクをクリックしたらメニューを閉じる
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+      });
+    });
+
+    // スクロールアニメーション（Intersection Observer）
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('show');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fi').forEach(el => observer.observe(el));
+
+    // チャット吹き出しアニメーション（スクロールで発火）
+    const bubbleObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animated');
+          bubbleObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    const aboutVisual = document.querySelector('.about-visual');
+    if (aboutVisual) bubbleObserver.observe(aboutVisual);
+
+    // FAQ アコーディオン
+    function toggleFaq(btn) {
+      const item = btn.parentElement;
+      const isOpen = item.classList.contains('open');
+      // 他のFAQを閉じる
+      document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+      if (!isOpen) {
+        item.classList.add('open');
+      }
+    }
+
+    // キーワードカテゴリトグル
+    function toggleKw(btn) {
+      btn.parentElement.classList.toggle('open');
+    }
+
+    // キーワードコピー
+    function copyKw(btn, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add('copied');
+        btn.innerHTML = '<span class="material-icons">check</span>OK！';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = '<span class="material-icons">content_copy</span>コピー';
+        }, 2000);
+      });
+    }
+
+    // URLコピー
+    function copyUrl() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        const btn = document.querySelector('.share-btn-copy');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<span class="material-icons">check</span> コピーしました';
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+        }, 2000);
+      });
+    }
+  </script>
+
+</body>
+</html>
